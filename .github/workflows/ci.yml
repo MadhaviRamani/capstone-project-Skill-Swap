@@ -1,0 +1,62 @@
+name: CI
+
+# Runs the same checks as you do locally (see CLAUDE.md), for the root, the backend and the frontend.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      # Root: formatting of the whole repo
+      - name: "Root: install"
+        run: npm ci
+      - name: "Root: format check"
+        run: npm run format:check
+
+      # Backend: the tests use app.ts, which does not connect to MongoDB, so no database and no .env are needed.
+      - name: "Backend: install"
+        working-directory: backend
+        run: npm ci
+      - name: "Backend: type check"
+        working-directory: backend
+        run: npm run typecheck
+      - name: "Backend: lint"
+        working-directory: backend
+        run: npm run lint
+      - name: "Backend: tests"
+        working-directory: backend
+        run: npm run test:run
+
+      # Frontend
+      - name: "Frontend: install"
+        working-directory: frontend
+        run: npm ci
+      - name: "Frontend: type check"
+        working-directory: frontend
+        run: npm run check
+      - name: "Frontend: lint"
+        working-directory: frontend
+        run: npm run lint
+      - name: "Frontend: tests"
+        working-directory: frontend
+        run: npm run test:run
+      - name: "Frontend: build"
+        working-directory: frontend
+        run: npm run build
