@@ -1,0 +1,206 @@
+# Skill Swap — User Stories
+
+Every feature of Skill Swap is written as a **user story**. Each story becomes one **GitHub issue**, and each issue is solved on its own branch with `/solve-issue <number>`.
+
+**Deadline:** 15 January 2027
+
+## Overview
+
+| #   | Story                              | Priority | Status   | Issue |
+| --- | ---------------------------------- | -------- | -------- | ----- |
+| 0   | Project setup                      | MVP      | ✅ Done  | —     |
+| 1   | Sign up and log in                 | MVP      | 📝 Draft |       |
+| 2   | Create and edit my profile         | MVP      | 📝 Draft |       |
+| 3   | Add skills I offer and want        | MVP      | 📝 Draft |       |
+| 4   | Browse and search skills           | MVP      | 📝 Draft |       |
+| 5   | See another user's profile         | MVP      | 📝 Draft |       |
+| 6   | Send a swap request                | MVP      | 📝 Draft |       |
+| 7   | Accept or decline a swap request   | MVP      | 📝 Draft |       |
+| 8   | See my swaps                       | MVP      | 📝 Draft |       |
+
+**Priority:** `MVP` = must be done by the deadline · `Nice` = only if there is time left
+**Status:** 📝 Draft → 🎫 Issue created → 🚧 In progress → ✅ Done
+
+> The stories below are a first draft. Change, add or remove them before they become issues.
+
+---
+
+## Template
+
+Copy this for every new story.
+
+```markdown
+## <number>: <Title>
+
+**As a** <type of user>
+**I want to** <do something>
+**so that** <reason / benefit>.
+
+### Acceptance Criteria
+
+- [ ] **API:** ...
+- [ ] **UI:** ...
+- [ ] ...
+
+### Tasks
+
+- [ ] ...
+
+**Depends on:** #...
+```
+
+---
+
+## 0: Project setup ✅
+
+**As a** developer
+**I want to** have a running backend and frontend connected to MongoDB
+**so that** I can start building features.
+
+### Acceptance Criteria
+
+- [x] `backend/` (Express 5 + mongoose) starts with `npm run dev` and connects to MongoDB.
+- [x] `frontend/` (Vite + React) starts with `npm run dev`.
+- [x] `GET /api/health` answers `{ "status": "ok" }` and the frontend shows it.
+
+---
+
+## 1: Sign up and log in
+
+**As a** visitor
+**I want to** create an account and log in
+**so that** I can have my own profile and swap skills.
+
+### Acceptance Criteria
+
+- [ ] **UI:** a "Log in" button is shown when I am not logged in.
+- [ ] **UI:** after logging in, I see my name and a "Log out" button.
+- [ ] **API:** routes that change data answer 401 `{ "error": "Not logged in" }` without a session.
+- [ ] After a page reload, I am still logged in.
+
+### Tasks
+
+- [ ] Decide the login method (e.g. GitHub login with Better Auth, like in the ToDo project).
+- [ ] Secrets go into `backend/.env`, placeholders into `backend/.env.example`.
+
+---
+
+## 2: Create and edit my profile
+
+**As a** logged-in user
+**I want to** fill in my profile (name, bio, location)
+**so that** others know who I am.
+
+### Acceptance Criteria
+
+- [ ] **API:** `GET /api/profile/me` answers 200 with my profile.
+- [ ] **API:** `PUT /api/profile/me` saves name, bio and location; an empty name answers 400.
+- [ ] **UI:** a profile page with a form to edit these fields.
+- [ ] The changes are still there after a reload.
+
+**Depends on:** 1
+
+---
+
+## 3: Add skills I offer and want
+
+**As a** logged-in user
+**I want to** add skills I can teach and skills I want to learn
+**so that** I can find good swap partners.
+
+### Acceptance Criteria
+
+- [ ] **API:** I can add and remove skills in two lists: "offered" and "wanted".
+- [ ] **API:** an empty skill name answers 400.
+- [ ] **UI:** my profile shows both lists, with a form to add a skill and a button to remove one.
+- [ ] A skill cannot be added twice to the same list.
+
+**Depends on:** 2
+
+---
+
+## 4: Browse and search skills
+
+**As a** user
+**I want to** see other people and search them by skill
+**so that** I find someone who can teach me what I want.
+
+### Acceptance Criteria
+
+- [ ] **API:** `GET /api/users` lists users with their offered and wanted skills.
+- [ ] **API:** `GET /api/users?skill=guitar` returns only users who offer that skill (case-insensitive).
+- [ ] **UI:** a list of user cards with name and skills, and a search field.
+- [ ] **UI:** loading, error and "no results" states are shown.
+
+**Depends on:** 3
+
+---
+
+## 5: See another user's profile
+
+**As a** user
+**I want to** open someone's profile
+**so that** I can decide if I want to swap with them.
+
+### Acceptance Criteria
+
+- [ ] **API:** `GET /api/users/:id` answers 200 with the profile, 404 for an unknown id.
+- [ ] **UI:** clicking a user card opens their profile with bio, location and skills.
+
+**Depends on:** 4
+
+---
+
+## 6: Send a swap request
+
+**As a** logged-in user
+**I want to** send someone a swap request ("I teach you X, you teach me Y")
+**so that** we can start learning from each other.
+
+### Acceptance Criteria
+
+- [ ] **API:** `POST /api/swaps` creates a request with status `pending`; I cannot send one to myself (400).
+- [ ] **API:** the offered skill must be one of mine, the wanted skill one of theirs (400 otherwise).
+- [ ] **UI:** a "Request swap" button on a profile opens a form to choose both skills and add a message.
+
+**Depends on:** 5
+
+---
+
+## 7: Accept or decline a swap request
+
+**As a** logged-in user
+**I want to** accept or decline requests I received
+**so that** I decide who I swap with.
+
+### Acceptance Criteria
+
+- [ ] **API:** `PUT /api/swaps/:id` sets the status to `accepted` or `declined`.
+- [ ] **API:** only the receiver can do this (403 otherwise); an unknown id answers 404.
+- [ ] **UI:** received requests show "Accept" and "Decline" buttons.
+
+**Depends on:** 6
+
+---
+
+## 8: See my swaps
+
+**As a** logged-in user
+**I want to** see all my sent and received swaps with their status
+**so that** I keep track of my learning.
+
+### Acceptance Criteria
+
+- [ ] **API:** `GET /api/swaps` lists my sent and received swaps.
+- [ ] **UI:** a "My swaps" page with the sections "Received", "Sent" and "Accepted".
+- [ ] **UI:** each swap shows the other person, both skills and the status.
+
+**Depends on:** 7
+
+---
+
+## Ideas for later (Nice to have)
+
+_Add your extra feature ideas here. We sort them into MVP or Nice together._
+
+-
