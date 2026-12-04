@@ -6,19 +6,24 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 
 ## Overview
 
-| #   | Story                              | Priority | Status   | Issue |
-| --- | ---------------------------------- | -------- | -------- | ----- |
-| 0   | Project setup                      | MVP      | ✅ Done  | —     |
-| 1   | Sign up and log in                 | MVP      | 📝 Draft |       |
-| 2   | Create and edit my profile         | MVP      | 📝 Draft |       |
-| 3   | Add skills I offer and want        | MVP      | 📝 Draft |       |
-| 4   | Browse and search skills           | MVP      | 📝 Draft |       |
-| 5   | See another user's profile         | MVP      | 📝 Draft |       |
-| 6   | Send a swap request                | MVP      | 📝 Draft |       |
-| 7   | Accept or decline a swap request   | MVP      | 📝 Draft |       |
-| 8   | See my swaps                       | MVP      | 📝 Draft |       |
+| #   | Story                                         | Priority | Status       | Issue                                                                       |
+| --- | --------------------------------------------- | -------- | ------------ | --------------------------------------------------------------------------- |
+| 0   | Project setup                                 | MVP      | ✅ Done      | —                                                                           |
+| 1   | Setup: Tooling and CLAUDE.md                  | Setup    | 🎫 Issue     | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1) |
+| 2   | Setup: CI pipeline                            | Setup    | 🎫 Issue     | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2) |
+| 3   | Setup: SonarQube Cloud and branch protection  | Setup    | 🎫 Issue     | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3) |
+| 4   | Sign up and log in                            | MVP      | 📝 Draft     |                                                                             |
+| 5   | Create and edit my profile                    | MVP      | 📝 Draft     |                                                                             |
+| 6   | Add skills I offer and want                   | MVP      | 📝 Draft     |                                                                             |
+| 7   | Browse and search skills                      | MVP      | 📝 Draft     |                                                                             |
+| 8   | See another user's profile                    | MVP      | 📝 Draft     |                                                                             |
+| 9   | Send a swap request                           | MVP      | 📝 Draft     |                                                                             |
+| 10  | Accept or decline a swap request              | MVP      | 📝 Draft     |                                                                             |
+| 11  | See my swaps                                  | MVP      | 📝 Draft     |                                                                             |
 
-**Priority:** `MVP` = must be done by the deadline · `Nice` = only if there is time left
+The story number is the same as the GitHub issue number.
+
+**Priority:** `Setup` = do first · `MVP` = must be done by the deadline · `Nice` = only if there is time left
 **Status:** 📝 Draft → 🎫 Issue created → 🚧 In progress → ✅ Done
 
 > The stories below are a first draft. Change, add or remove them before they become issues.
@@ -65,7 +70,17 @@ Copy this for every new story.
 
 ---
 
-## 1: Sign up and log in
+## 1–3: Setup stories
+
+The full text with all acceptance criteria is in the GitHub issues.
+
+- **[#1 Setup: Tooling and CLAUDE.md](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1)**: Vitest, coverage, ESLint in backend and frontend, Prettier in the root, one merged `CLAUDE.md` (Stack, Commands, Conventions, Off limits).
+- **[#2 Setup: CI pipeline](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2)**: `.github/workflows/ci.yml` checks backend and frontend on every pull request and push to `main`.
+- **[#3 Setup: SonarQube Cloud and branch protection](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3)**: quality gate and coverage of both parts on every pull request, `main` protected.
+
+---
+
+## 4: Sign up and log in
 
 **As a** visitor
 **I want to** create an account and log in
@@ -85,7 +100,7 @@ Copy this for every new story.
 
 ---
 
-## 2: Create and edit my profile
+## 5: Create and edit my profile
 
 **As a** logged-in user
 **I want to** fill in my profile (name, bio, location)
@@ -98,11 +113,11 @@ Copy this for every new story.
 - [ ] **UI:** a profile page with a form to edit these fields.
 - [ ] The changes are still there after a reload.
 
-**Depends on:** 1
+**Depends on:** #4
 
 ---
 
-## 3: Add skills I offer and want
+## 6: Add skills I offer and want
 
 **As a** logged-in user
 **I want to** add skills I can teach and skills I want to learn
@@ -115,11 +130,11 @@ Copy this for every new story.
 - [ ] **UI:** my profile shows both lists, with a form to add a skill and a button to remove one.
 - [ ] A skill cannot be added twice to the same list.
 
-**Depends on:** 2
+**Depends on:** #5
 
 ---
 
-## 4: Browse and search skills
+## 7: Browse and search skills
 
 **As a** user
 **I want to** see other people and search them by skill
@@ -132,11 +147,11 @@ Copy this for every new story.
 - [ ] **UI:** a list of user cards with name and skills, and a search field.
 - [ ] **UI:** loading, error and "no results" states are shown.
 
-**Depends on:** 3
+**Depends on:** #6
 
 ---
 
-## 5: See another user's profile
+## 8: See another user's profile
 
 **As a** user
 **I want to** open someone's profile
@@ -147,11 +162,11 @@ Copy this for every new story.
 - [ ] **API:** `GET /api/users/:id` answers 200 with the profile, 404 for an unknown id.
 - [ ] **UI:** clicking a user card opens their profile with bio, location and skills.
 
-**Depends on:** 4
+**Depends on:** #7
 
 ---
 
-## 6: Send a swap request
+## 9: Send a swap request
 
 **As a** logged-in user
 **I want to** send someone a swap request ("I teach you X, you teach me Y")
@@ -163,11 +178,11 @@ Copy this for every new story.
 - [ ] **API:** the offered skill must be one of mine, the wanted skill one of theirs (400 otherwise).
 - [ ] **UI:** a "Request swap" button on a profile opens a form to choose both skills and add a message.
 
-**Depends on:** 5
+**Depends on:** #8
 
 ---
 
-## 7: Accept or decline a swap request
+## 10: Accept or decline a swap request
 
 **As a** logged-in user
 **I want to** accept or decline requests I received
@@ -179,11 +194,11 @@ Copy this for every new story.
 - [ ] **API:** only the receiver can do this (403 otherwise); an unknown id answers 404.
 - [ ] **UI:** received requests show "Accept" and "Decline" buttons.
 
-**Depends on:** 6
+**Depends on:** #9
 
 ---
 
-## 8: See my swaps
+## 11: See my swaps
 
 **As a** logged-in user
 **I want to** see all my sent and received swaps with their status
@@ -195,7 +210,7 @@ Copy this for every new story.
 - [ ] **UI:** a "My swaps" page with the sections "Received", "Sent" and "Accepted".
 - [ ] **UI:** each swap shows the other person, both skills and the status.
 
-**Depends on:** 7
+**Depends on:** #10
 
 ---
 
