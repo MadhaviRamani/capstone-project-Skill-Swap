@@ -1,0 +1,50 @@
+name: sonar
+
+# SonarQube Cloud: code quality and test coverage of the backend and the frontend.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  sonar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          # Full history, so SonarQube Cloud can compare with main and find the new code
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      # Coverage first: the scan reads backend/coverage/lcov.info and frontend/coverage/lcov.info
+      - name: "Backend: install"
+        working-directory: backend
+        run: npm ci --ignore-scripts
+      - name: "Backend: tests with coverage"
+        working-directory: backend
+        run: npm run coverage
+
+      - name: "Frontend: install"
+        working-directory: frontend
+        run: npm ci --ignore-scripts
+      - name: "Frontend: tests with coverage"
+        working-directory: frontend
+        run: npm run coverage
+
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
