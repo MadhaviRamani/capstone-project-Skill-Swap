@@ -19,7 +19,7 @@ Work is driven by GitHub issues (one user story each, overview in `docs/user-sto
 
 Backend (`cd backend`):
 
-- `npm run dev`: API on http://localhost:3001
+- `npm run dev`: API on <http://localhost:3001>
 - `npm run typecheck`: type check
 - `npm run test:run`: run all tests once; `npm run test:run -- src/app.test.ts` runs one file, add `-t "name"` for one test
 - `npm run coverage`: tests with coverage, writes `backend/coverage/lcov.info`
@@ -27,7 +27,7 @@ Backend (`cd backend`):
 
 Frontend (`cd frontend`):
 
-- `npm run dev`: app on http://localhost:5173 (forwards `/api` to the backend)
+- `npm run dev`: app on <http://localhost:5173> (forwards `/api` to the backend)
 - `npm run check`: type check
 - `npm run build`: type check and production build
 - `npm run test:run`: run all tests once (same options as the backend)
