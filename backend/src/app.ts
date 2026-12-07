@@ -5,6 +5,7 @@ import express from "express";
 import { auth } from "./auth";
 import { errorHandler, notFound } from "./middleware/errors";
 import { meRouter } from "./routes/me";
+import { profileRouter } from "./routes/profile";
 
 export const app = express();
 
@@ -31,6 +32,7 @@ app.get("/api/health", (_request, response) => {
 
 // Feature routers (users, skills, swaps, ...) get mounted here.
 app.use("/api/me", meRouter);
+app.use("/api/profile", profileRouter);
 
 // Always last: the 404 handler, then the error handler.
 app.use(notFound);

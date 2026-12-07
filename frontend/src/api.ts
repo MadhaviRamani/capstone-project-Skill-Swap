@@ -67,10 +67,14 @@ export async function getMe(): Promise<User | null> {
   return response.json() as Promise<User>;
 }
 
-/** Sends a JSON POST to the API and throws the API's error message when it fails. */
-async function postJson(path: string, body: object): Promise<Response> {
+/** Sends JSON to the API (POST by default) and throws the API's error message when it fails. */
+async function postJson(
+  path: string,
+  body: object,
+  method: "POST" | "PUT" = "POST"
+): Promise<Response> {
   const response = await request(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
@@ -106,4 +110,24 @@ export async function logIn(): Promise<string> {
 /** Ends the session. */
 export async function logOut(): Promise<void> {
   await postJson("/auth/sign-out", {});
+}
+
+/** My profile, from GET /api/profile/me. */
+export type Profile = {
+  id: string;
+  name: string;
+  bio: string;
+  location: string;
+};
+
+/** The fields PUT /api/profile/me saves. */
+export type ProfileInput = Omit<Profile, "id">;
+
+/** SWR key for my profile. */
+export const PROFILE_KEY = "/profile/me";
+
+/** Saves my profile and returns it as the API stored it. */
+export async function saveProfile(input: ProfileInput): Promise<Profile> {
+  const response = await postJson(PROFILE_KEY, input, "PUT");
+  return response.json() as Promise<Profile>;
 }
