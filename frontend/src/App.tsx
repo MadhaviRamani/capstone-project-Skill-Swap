@@ -1,6 +1,7 @@
 import useSWR from "swr";
 
 import { fetcher, getErrorMessage } from "./api";
+import AuthBar from "./AuthBar";
 
 type Health = { status: string };
 
@@ -10,6 +11,7 @@ export default function App() {
 
   return (
     <main className="app">
+      <AuthBar />
       <h1>Skill Swap</h1>
       <p>Teach what you know. Learn what you love.</p>
 
