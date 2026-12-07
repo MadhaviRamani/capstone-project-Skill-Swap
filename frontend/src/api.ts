@@ -80,6 +80,9 @@ async function postJson(path: string, body: object): Promise<Response> {
   return response;
 }
 
+/** The only place `logIn` may send the browser to. */
+const GITHUB_LOGIN_URL = "https://github.com/login/oauth/authorize?";
+
 /** Starts the GitHub login. Returns the GitHub URL the browser must go to. */
 export async function logIn(): Promise<string> {
   const response = await postJson("/auth/sign-in/social", {
@@ -87,7 +90,11 @@ export async function logIn(): Promise<string> {
     // Where GitHub sends the user back after logging in.
     callbackURL: window.location.href,
   });
-  const body = (await response.json()) as { url: string };
+  const body = (await response.json()) as { url?: unknown };
+  // Never redirect to a URL we did not expect (open redirect).
+  if (typeof body.url !== "string" || !body.url.startsWith(GITHUB_LOGIN_URL)) {
+    throw new Error("Unexpected login URL");
+  }
   return body.url;
 }
 

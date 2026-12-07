@@ -68,17 +68,25 @@ test("shows an error when the server cannot be reached", async () => {
   ).toBeInTheDocument();
 });
 
-test("Log in asks the API for the GitHub login", async () => {
+test("Log in asks the API for the GitHub login and goes there", async () => {
   const fetchMock = stubFetch({
     "/me": notLoggedIn,
-    // "#github" keeps jsdom on the page instead of navigating away.
-    "/auth/sign-in/social": () => Response.json({ url: "#github" }),
+    "/auth/sign-in/social": () =>
+      Response.json({
+        url: "https://github.com/login/oauth/authorize?client_id=abc",
+      }),
   });
+  // jsdom cannot leave the page: it reports "Not implemented: navigation" on console.error.
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   renderAuthBar();
 
   fireEvent.click(await screen.findByRole("button", { name: "Log in" }));
 
-  await vi.waitFor(() => expect(window.location.hash).toBe("#github"));
+  await vi.waitFor(() =>
+    expect(String(consoleError.mock.calls[0]?.[0])).toContain("navigation")
+  );
+  consoleError.mockRestore();
+  expect(screen.queryByRole("alert")).toBeNull();
   const [url, init] = fetchMock.mock.calls[1] as unknown as [
     string,
     RequestInit,
@@ -88,6 +96,22 @@ test("Log in asks the API for the GitHub login", async () => {
   expect(JSON.parse(init.body as string)).toMatchObject({
     provider: "github",
   });
+});
+
+test("Log in refuses to go to a URL that is not GitHub's login", async () => {
+  stubFetch({
+    "/me": notLoggedIn,
+    "/auth/sign-in/social": () =>
+      Response.json({ url: "https://evil.example.com/login" }),
+  });
+  renderAuthBar();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Log in" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Unexpected login URL"
+  );
+  expect(window.location.href).toBe("http://localhost:3000/");
 });
 
 test("Log out ends the session and shows Log in again", async () => {
