@@ -6,20 +6,20 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 
 ## Overview
 
-| #   | Story                                        | Priority | Status   | Issue                                                                       |
-| --- | -------------------------------------------- | -------- | -------- | --------------------------------------------------------------------------- |
-| 0   | Project setup                                | MVP      | ✅ Done  | —                                                                           |
-| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done  | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1) |
-| 2   | Setup: CI pipeline                           | Setup    | ✅ Done  | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2) |
-| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done  | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3) |
-| 4   | Sign up and log in                           | MVP      | ✅ Done  | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7) |
-| 5   | Create and edit my profile                   | MVP      | 📝 Draft |                                                                             |
-| 6   | Add skills I offer and want                  | MVP      | 📝 Draft |                                                                             |
-| 7   | Browse and search skills                     | MVP      | 📝 Draft |                                                                             |
-| 8   | See another user's profile                   | MVP      | 📝 Draft |                                                                             |
-| 9   | Send a swap request                          | MVP      | 📝 Draft |                                                                             |
-| 10  | Accept or decline a swap request             | MVP      | 📝 Draft |                                                                             |
-| 11  | See my swaps                                 | MVP      | 📝 Draft |                                                                             |
+| #   | Story                                        | Priority | Status         | Issue                                                                       |
+| --- | -------------------------------------------- | -------- | -------------- | --------------------------------------------------------------------------- |
+| 0   | Project setup                                | MVP      | ✅ Done        | —                                                                           |
+| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done        | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1) |
+| 2   | Setup: CI pipeline                           | Setup    | ✅ Done        | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2) |
+| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done        | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3) |
+| 4   | Sign up and log in                           | MVP      | ✅ Done        | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7) |
+| 5   | Create and edit my profile                   | MVP      | 🚧 In progress | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8) |
+| 6   | Add skills I offer and want                  | MVP      | 📝 Draft       |                                                                             |
+| 7   | Browse and search skills                     | MVP      | 📝 Draft       |                                                                             |
+| 8   | See another user's profile                   | MVP      | 📝 Draft       |                                                                             |
+| 9   | Send a swap request                          | MVP      | 📝 Draft       |                                                                             |
+| 10  | Accept or decline a swap request             | MVP      | 📝 Draft       |                                                                             |
+| 11  | See my swaps                                 | MVP      | 📝 Draft       |                                                                             |
 
 The story number is the same as the GitHub issue number.
 

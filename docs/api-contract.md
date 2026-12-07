@@ -26,4 +26,17 @@ The session lives in an httpOnly cookie that Better Auth sets. The browser sends
 - `image` is the avatar URL or `null`.
 - **Protected routes:** every route that changes data (POST, PATCH, PUT, DELETE outside `/api/auth`) answers 401 `{ "error": "Not logged in" }` without a valid session (middleware `requireAuth`).
 
+## Profile
+
+Both routes need a login: without a session they answer 401 `{ "error": "Not logged in" }`.
+
+| Method and path       | Body                                                 | Success                                   | Errors               |
+| --------------------- | ---------------------------------------------------- | ----------------------------------------- | -------------------- |
+| `GET /api/profile/me` |                                                      | 200 `{ "id", "name", "bio", "location" }` | 401                  |
+| `PUT /api/profile/me` | `{ "name": "...", "bio": "...", "location": "..." }` | 200 the saved profile (same shape as GET) | 400 (see below), 401 |
+
+- `GET` creates the profile the first time, with the login name (GitHub) as `name` (`"New user"` if that is empty), and `bio` and `location` as `""`.
+- `PUT` replaces all three fields. Text is trimmed. `bio` and `location` are optional and default to `""`.
+- 400 errors: `"Name is required"` (missing, not text or empty), `"Bio and location must be text"`, `"Name must be at most 100 characters"`, `"Bio must be at most 500 characters"`, `"Location must be at most 100 characters"`.
+
 _New endpoints (users, skills, swaps, …) are added here as they are built._

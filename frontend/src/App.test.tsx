@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { SWRConfig } from "swr";
 import { expect, test, vi } from "vitest";
 
 import App from "./App";
@@ -15,4 +16,57 @@ test("shows the heading Skill Swap", () => {
   expect(
     screen.getByRole("heading", { name: "Skill Swap" })
   ).toBeInTheDocument();
+});
+
+/** Answers fetch by path; logged in as Ada unless `user` is null. */
+function stubApi(user: object | null) {
+  const routes: Record<string, () => Response> = {
+    "/api/health": () => Response.json({ status: "ok" }),
+    "/api/me": () =>
+      user
+        ? Response.json(user)
+        : Response.json({ error: "Not logged in" }, { status: 401 }),
+    "/api/profile/me": () =>
+      Response.json({ id: "p1", name: "Ada", bio: "", location: "" }),
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) => Promise.resolve(routes[url]()))
+  );
+}
+
+function renderApp() {
+  return render(
+    <SWRConfig value={{ provider: () => new Map() }}>
+      <App />
+    </SWRConfig>
+  );
+}
+
+test("a logged-in user can open My profile and go back Home", async () => {
+  stubApi({ id: "u1", name: "Ada", email: "ada@example.com", image: null });
+  renderApp();
+
+  fireEvent.click(await screen.findByRole("button", { name: "My profile" }));
+
+  expect(
+    screen.getByRole("heading", { name: "My profile" })
+  ).toBeInTheDocument();
+  expect(await screen.findByLabelText("Name")).toHaveValue("Ada");
+
+  fireEvent.click(screen.getByRole("button", { name: "Home" }));
+
+  expect(
+    screen.getByRole("heading", { name: "Skill Swap" })
+  ).toBeInTheDocument();
+});
+
+test("shows no My profile button when not logged in", async () => {
+  stubApi(null);
+  renderApp();
+
+  expect(
+    await screen.findByRole("button", { name: "Log in" })
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "My profile" })).toBeNull();
 });
