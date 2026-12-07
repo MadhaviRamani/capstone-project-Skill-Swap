@@ -10,7 +10,11 @@ export const API_URL: string = import.meta.env.VITE_API_URL ?? "/api";
  */
 async function request(path: string, init?: RequestInit): Promise<Response> {
   try {
-    return await fetch(`${API_URL}${path}`, init);
+    // "include" sends the session cookie, also when the API runs on another origin.
+    return await fetch(`${API_URL}${path}`, {
+      credentials: "include",
+      ...init,
+    });
   } catch {
     throw new Error("Cannot reach the server. Is the backend running?");
   }
@@ -41,4 +45,65 @@ export async function fetcher<T>(path: string): Promise<T> {
     return throwApiError(response);
   }
   return response.json() as Promise<T>;
+}
+
+/** The logged-in user, from GET /api/me. */
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+};
+
+/** Fetcher for `useSWR("/me", getMe)`: the logged-in user, or null when nobody is logged in (401). */
+export async function getMe(): Promise<User | null> {
+  const response = await request("/me");
+  if (response.status === 401) {
+    return null;
+  }
+  if (!response.ok) {
+    return throwApiError(response);
+  }
+  return response.json() as Promise<User>;
+}
+
+/** Sends a JSON POST to the API and throws the API's error message when it fails. */
+async function postJson(path: string, body: object): Promise<Response> {
+  const response = await request(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    return throwApiError(response);
+  }
+  return response;
+}
+
+/** The only place `logIn` may send the browser to. */
+const GITHUB_LOGIN_URL = "https://github.com/login/oauth/authorize";
+
+/**
+ * Starts the GitHub login. Returns the GitHub URL the browser must go to.
+ * Never redirects to a URL we did not expect (open redirect): only the query of the
+ * API's answer is kept, the address itself is always GitHub's login page.
+ */
+export async function logIn(): Promise<string> {
+  const response = await postJson("/auth/sign-in/social", {
+    provider: "github",
+    // Where GitHub sends the user back after logging in.
+    callbackURL: window.location.href,
+  });
+  const body = (await response.json()) as { url?: unknown };
+  const target = typeof body.url === "string" ? URL.parse(body.url) : null;
+  if (!target || target.origin + target.pathname !== GITHUB_LOGIN_URL) {
+    throw new Error("Unexpected login URL");
+  }
+  const query = new URLSearchParams(target.search);
+  return `${GITHUB_LOGIN_URL}?${query.toString()}`;
+}
+
+/** Ends the session. */
+export async function logOut(): Promise<void> {
+  await postJson("/auth/sign-out", {});
 }
