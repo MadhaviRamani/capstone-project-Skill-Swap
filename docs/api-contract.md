@@ -54,4 +54,18 @@ All profile routes need a login: without a session they answer 401 `{ "error": "
 - 409 `{ "error": "Skill already in this list" }` when the list already has the skill. The same skill may be in both lists.
 - `DELETE`: `:name` is URL-encoded (`C%2B%2B` for `C++`). A skill that is not in the list changes nothing and still answers 200.
 
-_New endpoints (users, skills, swaps, …) are added here as they are built._
+## Users
+
+Public: no login needed.
+
+| Method and path                | Body | Success                                                          | Errors                                  |
+| ------------------------------ | ---- | ---------------------------------------------------------------- | --------------------------------------- |
+| `GET /api/users`               |      | 200 `[{ "id", "name", "bio", "location", "offered", "wanted" }]` |                                         |
+| `GET /api/users?skill=<skill>` |      | 200 only the users who offer that skill (same shape)             | 400 `{ "error": "Skill must be text" }` |
+
+- Sorted by name. Each user has the same shape as `GET /api/profile/me`; `id` is the profile id.
+- `skill` is trimmed and must match a whole skill in `offered`, without case: `guitar` finds `"Guitar"`, not `"Guitarist"`. An empty `skill` lists everyone.
+- 400 when `skill` is given more than once (`?skill=a&skill=b`).
+- With a session, my own profile is not in the list.
+
+_New endpoints (swaps, …) are added here as they are built._

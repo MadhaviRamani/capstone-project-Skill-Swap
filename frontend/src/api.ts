@@ -162,3 +162,11 @@ export async function removeSkill(
   }
   return response.json() as Promise<Profile>;
 }
+
+/** SWR key for the user list (GET /api/users, a list of `Profile`): all users, or only those who offer `skill`. */
+export function usersKey(skill: string): string {
+  const search = skill.trim();
+  return search === ""
+    ? "/users"
+    : `/users?${new URLSearchParams({ skill: search }).toString()}`;
+}
