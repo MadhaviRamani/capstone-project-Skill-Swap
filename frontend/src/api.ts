@@ -175,3 +175,28 @@ export function usersKey(skill: string): string {
 export function userKey(id: string): string {
   return `/users/${encodeURIComponent(id)}`;
 }
+
+/** What POST /api/swaps needs: "I teach you `offeredSkill`, you teach me `wantedSkill`". */
+export type SwapInput = {
+  /** The receiver's profile id. */
+  to: string;
+  offeredSkill: string;
+  wantedSkill: string;
+  message: string;
+};
+
+/** A swap request as the API sends it. */
+export type Swap = Omit<SwapInput, "to"> & {
+  id: string;
+  /** Profile ids of the sender and the receiver. */
+  from: string;
+  to: string;
+  status: "pending" | "accepted" | "declined";
+  createdAt: string;
+};
+
+/** Sends a swap request and returns it as the API stored it. */
+export async function sendSwapRequest(input: SwapInput): Promise<Swap> {
+  const response = await postJson("/swaps", input);
+  return response.json() as Promise<Swap>;
+}
