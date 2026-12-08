@@ -10,7 +10,13 @@ type Session = Awaited<ReturnType<typeof auth.api.getSession>>;
 const user = { id: "user-1", name: "Ada Lovelace", email: "ada@example.com" };
 
 /** A profile document as mongoose would return it (built without a database). */
-function profileDoc(fields: { name: string; bio?: string; location?: string }) {
+function profileDoc(fields: {
+  name: string;
+  bio?: string;
+  location?: string;
+  offered?: string[];
+  wanted?: string[];
+}) {
   return new Profile({ userId: user.id, ...fields });
 }
 
@@ -64,6 +70,8 @@ describe("GET /api/profile/me", () => {
       name: "Ada",
       bio: "Math",
       location: "London",
+      offered: [],
+      wanted: [],
     });
   });
 
@@ -117,6 +125,8 @@ describe("PUT /api/profile/me", () => {
       name: "Ada",
       bio: "Math",
       location: "London",
+      offered: [],
+      wanted: [],
     });
     expect(update).toHaveBeenCalledWith(
       { userId: "user-1" },
@@ -163,5 +173,176 @@ describe("PUT /api/profile/me", () => {
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ error });
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("skills without a session", () => {
+  beforeEach(() => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+  });
+
+  test("POST /api/profile/me/skills/offered answers 401", async () => {
+    const response = await request(app)
+      .post("/api/profile/me/skills/offered")
+      .send({ name: "Guitar" });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: "Not logged in" });
+  });
+
+  test("DELETE /api/profile/me/skills/offered/Guitar answers 401", async () => {
+    const response = await request(app).delete(
+      "/api/profile/me/skills/offered/Guitar"
+    );
+
+    expect(response.status).toBe(401);
+  });
+});
+
+describe("POST /api/profile/me/skills/:list", () => {
+  test.each(["offered", "wanted"] as const)(
+    "adds a skill to %s and answers 201 with my profile",
+    async (list) => {
+      logIn();
+      const doc = profileDoc({ name: "Ada" });
+      mockFindOneAndUpdate(doc);
+      const save = vi.spyOn(doc, "save").mockResolvedValue(doc);
+
+      const response = await request(app)
+        .post(`/api/profile/me/skills/${list}`)
+        .send({ name: "  Guitar " });
+
+      expect(response.status).toBe(201);
+      expect(response.body).toMatchObject({ [list]: ["Guitar"] });
+      expect(save).toHaveBeenCalled();
+    }
+  );
+
+  test("answers 409 when the skill is already in the list, ignoring case", async () => {
+    logIn();
+    const doc = profileDoc({ name: "Ada", offered: ["Guitar"] });
+    mockFindOneAndUpdate(doc);
+    const save = vi.spyOn(doc, "save");
+
+    const response = await request(app)
+      .post("/api/profile/me/skills/offered")
+      .send({ name: "guitar" });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ error: "Skill already in this list" });
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  test("allows the same skill in the other list", async () => {
+    logIn();
+    const doc = profileDoc({ name: "Ada", offered: ["Guitar"] });
+    mockFindOneAndUpdate(doc);
+    vi.spyOn(doc, "save").mockResolvedValue(doc);
+
+    const response = await request(app)
+      .post("/api/profile/me/skills/wanted")
+      .send({ name: "Guitar" });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({
+      offered: ["Guitar"],
+      wanted: ["Guitar"],
+    });
+  });
+
+  test.each([
+    [{ name: "" }, "Skill name is required"],
+    [{ name: "   " }, "Skill name is required"],
+    [{}, "Skill name is required"],
+    [{ name: 42 }, "Skill name is required"],
+    [{ name: "s".repeat(51) }, "Skill name must be at most 50 characters"],
+  ])("answers 400 for %j", async (body, error) => {
+    logIn();
+    const update = vi.spyOn(Profile, "findOneAndUpdate");
+
+    const response = await request(app)
+      .post("/api/profile/me/skills/offered")
+      .send(body);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  test("answers 404 for a list that does not exist", async () => {
+    logIn();
+    const update = vi.spyOn(Profile, "findOneAndUpdate");
+
+    const response = await request(app)
+      .post("/api/profile/me/skills/other")
+      .send({ name: "Guitar" });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: "Not found" });
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("DELETE /api/profile/me/skills/:list/:name", () => {
+  test("removes the skill and answers 200 with my profile", async () => {
+    logIn();
+    const doc = profileDoc({
+      name: "Ada",
+      offered: ["Guitar", "Chess"],
+      wanted: ["Guitar"],
+    });
+    mockFindOneAndUpdate(doc);
+    const save = vi.spyOn(doc, "save").mockResolvedValue(doc);
+
+    const response = await request(app).delete(
+      "/api/profile/me/skills/offered/guitar"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      offered: ["Chess"],
+      wanted: ["Guitar"],
+    });
+    expect(save).toHaveBeenCalled();
+  });
+
+  test("handles a skill name with spaces and special characters", async () => {
+    logIn();
+    const doc = profileDoc({ name: "Ada", wanted: ["C++ & Rust"] });
+    mockFindOneAndUpdate(doc);
+    vi.spyOn(doc, "save").mockResolvedValue(doc);
+
+    const response = await request(app).delete(
+      `/api/profile/me/skills/wanted/${encodeURIComponent("C++ & Rust")}`
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ wanted: [] });
+  });
+
+  test("answers 200 and saves nothing when the skill is not in the list", async () => {
+    logIn();
+    const doc = profileDoc({ name: "Ada", offered: ["Chess"] });
+    mockFindOneAndUpdate(doc);
+    const save = vi.spyOn(doc, "save");
+
+    const response = await request(app).delete(
+      "/api/profile/me/skills/offered/Guitar"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ offered: ["Chess"] });
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  test("answers 404 for a list that does not exist", async () => {
+    logIn();
+
+    const response = await request(app).delete(
+      "/api/profile/me/skills/other/Guitar"
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: "Not found" });
   });
 });

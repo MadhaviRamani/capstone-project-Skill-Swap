@@ -28,15 +28,30 @@ The session lives in an httpOnly cookie that Better Auth sets. The browser sends
 
 ## Profile
 
-Both routes need a login: without a session they answer 401 `{ "error": "Not logged in" }`.
+All profile routes need a login: without a session they answer 401 `{ "error": "Not logged in" }`.
 
-| Method and path       | Body                                                 | Success                                   | Errors               |
-| --------------------- | ---------------------------------------------------- | ----------------------------------------- | -------------------- |
-| `GET /api/profile/me` |                                                      | 200 `{ "id", "name", "bio", "location" }` | 401                  |
-| `PUT /api/profile/me` | `{ "name": "...", "bio": "...", "location": "..." }` | 200 the saved profile (same shape as GET) | 400 (see below), 401 |
+| Method and path       | Body                                                 | Success                                                        | Errors               |
+| --------------------- | ---------------------------------------------------- | -------------------------------------------------------------- | -------------------- |
+| `GET /api/profile/me` |                                                      | 200 `{ "id", "name", "bio", "location", "offered", "wanted" }` | 401                  |
+| `PUT /api/profile/me` | `{ "name": "...", "bio": "...", "location": "..." }` | 200 the saved profile (same shape as GET)                      | 400 (see below), 401 |
 
 - `GET` creates the profile the first time, with the login name (GitHub) as `name` (`"New user"` if that is empty), and `bio` and `location` as `""`.
 - `PUT` replaces all three fields. Text is trimmed. `bio` and `location` are optional and default to `""`.
 - 400 errors: `"Name is required"` (missing, not text or empty), `"Bio and location must be text"`, `"Name must be at most 100 characters"`, `"Bio must be at most 500 characters"`, `"Location must be at most 100 characters"`.
+- `offered` and `wanted` are lists of skill names (text), `[]` for a new profile. `PUT` does not change them.
+
+### Skills
+
+`:list` is `offered` (skills I can teach) or `wanted` (skills I want to learn). Any other value answers 404 `{ "error": "Not found" }`.
+
+| Method and path                             | Body                   | Success                      | Errors                                   |
+| ------------------------------------------- | ---------------------- | ---------------------------- | ---------------------------------------- |
+| `POST /api/profile/me/skills/:list`         | `{ "name": "Guitar" }` | 201 my profile (same as GET) | 400 (see below), 401, 404, 409 duplicate |
+| `DELETE /api/profile/me/skills/:list/:name` |                        | 200 my profile (same as GET) | 401, 404                                 |
+
+- The name is trimmed. Names are compared without case: `"guitar"` is the same skill as `"Guitar"`.
+- 400 errors: `"Skill name is required"` (missing, not text or empty), `"Skill name must be at most 50 characters"`.
+- 409 `{ "error": "Skill already in this list" }` when the list already has the skill. The same skill may be in both lists.
+- `DELETE`: `:name` is URL-encoded (`C%2B%2B` for `C++`). A skill that is not in the list changes nothing and still answers 200.
 
 _New endpoints (users, skills, swaps, …) are added here as they are built._

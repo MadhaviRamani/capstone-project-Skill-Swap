@@ -2,15 +2,19 @@ import { useState, type FormEvent } from "react";
 import useSWR from "swr";
 
 import {
+  addSkill,
   fetcher,
   getErrorMessage,
   PROFILE_KEY,
+  removeSkill,
   saveProfile,
   type Profile,
   type ProfileInput,
+  type SkillList as SkillListName,
 } from "./api";
+import SkillList from "./SkillList";
 
-/** My profile: loads it, then shows the form to edit it. */
+/** My profile: loads it, then shows the form to edit it and my two skill lists. */
 export default function ProfilePage() {
   const { data, error, isLoading, mutate } = useSWR<Profile>(
     PROFILE_KEY,
@@ -22,12 +26,40 @@ export default function ProfilePage() {
     await mutate(saved, { revalidate: false });
   }
 
+  async function handleAddSkill(list: SkillListName, name: string) {
+    await mutate(await addSkill(list, name), { revalidate: false });
+  }
+
+  async function handleRemoveSkill(list: SkillListName, name: string) {
+    await mutate(await removeSkill(list, name), { revalidate: false });
+  }
+
   return (
     <section className="profile">
       <h2>My profile</h2>
       {isLoading && <p>Loading profile…</p>}
       {error && <p role="alert">❌ {getErrorMessage(error)}</p>}
-      {data && <ProfileForm profile={data} onSave={handleSave} />}
+      {data && (
+        <>
+          <ProfileForm profile={data} onSave={handleSave} />
+          <div className="skill-lists">
+            <SkillList
+              title="Skills I offer"
+              inputLabel="New skill I offer"
+              skills={data.offered}
+              onAdd={(name) => handleAddSkill("offered", name)}
+              onRemove={(name) => handleRemoveSkill("offered", name)}
+            />
+            <SkillList
+              title="Skills I want"
+              inputLabel="New skill I want"
+              skills={data.wanted}
+              onAdd={(name) => handleAddSkill("wanted", name)}
+              onRemove={(name) => handleRemoveSkill("wanted", name)}
+            />
+          </div>
+        </>
+      )}
     </section>
   );
 }

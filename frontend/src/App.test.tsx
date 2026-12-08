@@ -27,7 +27,14 @@ function stubApi(user: object | null) {
         ? Response.json(user)
         : Response.json({ error: "Not logged in" }, { status: 401 }),
     "/api/profile/me": () =>
-      Response.json({ id: "p1", name: "Ada", bio: "", location: "" }),
+      Response.json({
+        id: "p1",
+        name: "Ada",
+        bio: "",
+        location: "",
+        offered: [],
+        wanted: [],
+      }),
   };
   vi.stubGlobal(
     "fetch",

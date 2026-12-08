@@ -48,6 +48,37 @@ body {
   align-self: flex-start;
 }
 
+.skill-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.skill-list {
+  flex: 1 1 14rem;
+}
+
+.skill-list ul {
+  padding: 0;
+  list-style: none;
+}
+
+.skill-list li,
+.skill-list form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.skill-list label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
 .status {
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;

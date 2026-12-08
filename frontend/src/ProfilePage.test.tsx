@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import { expect, test, vi } from "vitest";
 
@@ -9,6 +9,8 @@ const profile = {
   name: "Ada Lovelace",
   bio: "I teach math",
   location: "London",
+  offered: ["Math"],
+  wanted: [],
 };
 
 type Handler = (init?: RequestInit) => Response;
@@ -61,7 +63,7 @@ test("saves the changed fields and shows Saved", async () => {
   const fetchMock = stubFetch({
     "GET /api/profile/me": () => Response.json(profile),
     "PUT /api/profile/me": (init) =>
-      Response.json({ id: "p1", ...JSON.parse(init?.body as string) }),
+      Response.json({ ...profile, ...JSON.parse(init?.body as string) }),
   });
   renderPage();
 
@@ -100,4 +102,50 @@ test("shows the API's error when saving fails", async () => {
     "Name is required"
   );
   expect(screen.queryByRole("status")).toBeNull();
+});
+
+test("shows both skill lists", async () => {
+  stubFetch({ "GET /api/profile/me": () => Response.json(profile) });
+  renderPage();
+
+  const offered = await screen.findByRole("region", { name: "Skills I offer" });
+  expect(within(offered).getByText("Math")).toBeInTheDocument();
+  const wanted = screen.getByRole("region", { name: "Skills I want" });
+  expect(within(wanted).getByText("No skills yet.")).toBeInTheDocument();
+});
+
+test("adds a skill to the wanted list", async () => {
+  const fetchMock = stubFetch({
+    "GET /api/profile/me": () => Response.json(profile),
+    "POST /api/profile/me/skills/wanted": () =>
+      Response.json({ ...profile, wanted: ["Spanish"] }, { status: 201 }),
+  });
+  renderPage();
+
+  fireEvent.change(await screen.findByLabelText("New skill I want"), {
+    target: { value: "Spanish" },
+  });
+  const wanted = screen.getByRole("region", { name: "Skills I want" });
+  fireEvent.click(within(wanted).getByRole("button", { name: "Add" }));
+
+  expect(await within(wanted).findByText("Spanish")).toBeInTheDocument();
+  const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+  expect(JSON.parse(post?.[1]?.body as string)).toEqual({ name: "Spanish" });
+  expect(screen.getByLabelText("New skill I want")).toHaveValue("");
+});
+
+test("removes a skill from the offered list", async () => {
+  stubFetch({
+    "GET /api/profile/me": () => Response.json(profile),
+    "DELETE /api/profile/me/skills/offered/Math": () =>
+      Response.json({ ...profile, offered: [] }),
+  });
+  renderPage();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Remove Math" }));
+
+  const offered = screen.getByRole("region", { name: "Skills I offer" });
+  expect(
+    await within(offered).findByText("No skills yet.")
+  ).toBeInTheDocument();
 });
