@@ -70,4 +70,19 @@ Public: no login needed.
 - With a session, my own profile is not in the list.
 - `GET /api/users/:id`: `:id` is the `id` from the list. An unknown id gives 404 `"User not found"`; an id that is not a valid ObjectId gives 404 `"Not found"`.
 
-_New endpoints (swaps, …) are added here as they are built._
+## Swaps
+
+A swap request means: "I teach you `offeredSkill`, you teach me `wantedSkill`". All swap routes need a login: without a session they answer 401 `{ "error": "Not logged in" }`.
+
+| Method and path   | Body                                                                                             | Success                                                                                       | Errors                    |
+| ----------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------- |
+| `POST /api/swaps` | `{ "to": "<profile id>", "offeredSkill": "Guitar", "wantedSkill": "Spanish", "message": "..." }` | 201 `{ "id", "from", "to", "offeredSkill", "wantedSkill", "message", "status", "createdAt" }` | 400 (see below), 401, 404 |
+
+- `to` is a profile id, as `GET /api/users` lists it. `from` is my profile id.
+- `offeredSkill` must be one of **my** offered skills, `wantedSkill` one of **their** offered skills. Both are compared without case and saved as the profiles spell them.
+- `message` is optional (default `""`), at most 500 characters. Text is trimmed.
+- `status` is `"pending"` for a new request (later `"accepted"` or `"declined"`). `createdAt` is an ISO date.
+- 400 errors: `"To, offered skill and wanted skill are required"`, `"Message must be text"`, `"Message must be at most 500 characters"`, `"You cannot send a swap request to yourself"`, `"Offered skill must be one of your offered skills"`, `"Wanted skill must be one of their offered skills"`.
+- 404 `"User not found"` for an unknown `to`; `"Not found"` when `to` is not a valid ObjectId.
+
+_New endpoints (…) are added here as they are built._

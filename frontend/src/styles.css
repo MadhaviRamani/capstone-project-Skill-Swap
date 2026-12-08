@@ -145,6 +145,29 @@ body {
   color: #6b7280;
 }
 
+.swap-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.swap-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.swap-form-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .status {
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;

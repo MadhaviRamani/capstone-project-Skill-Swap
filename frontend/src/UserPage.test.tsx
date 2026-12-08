@@ -69,3 +69,91 @@ test("goes back with the Back button", () => {
 
   expect(onBack).toHaveBeenCalled();
 });
+
+const ada = {
+  id: "p1",
+  name: "Ada",
+  bio: "",
+  location: "",
+  offered: ["Guitar"],
+  wanted: [],
+};
+
+/** Answers fetch by method and path; `me` is the logged-in user or null. */
+function stubApi(me: object | null, myProfile = ada) {
+  const routes: Record<string, () => Response> = {
+    "GET /api/users/p2": () => Response.json(bob),
+    "GET /api/me": () =>
+      me
+        ? Response.json(me)
+        : Response.json({ error: "Not logged in" }, { status: 401 }),
+    "GET /api/profile/me": () => Response.json(myProfile),
+    "POST /api/swaps": () =>
+      Response.json({ id: "s1", status: "pending" }, { status: 201 }),
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) =>
+      Promise.resolve(routes[`${init?.method ?? "GET"} ${url}`]())
+    )
+  );
+}
+
+const adaUser = {
+  id: "u1",
+  name: "Ada",
+  email: "ada@example.com",
+  image: null,
+};
+
+test("shows no Request swap button when not logged in", async () => {
+  stubApi(null);
+  renderPage();
+
+  await screen.findByRole("heading", { name: "Bob" });
+  await screen.findByText("I play in a band.");
+  expect(screen.queryByRole("button", { name: "Request swap" })).toBeNull();
+});
+
+test("shows no Request swap button on my own profile", async () => {
+  stubApi(adaUser, { ...ada, id: "p2" });
+  renderPage();
+
+  await screen.findByRole("heading", { name: "Bob" });
+  await vi.waitFor(() =>
+    expect(screen.queryByRole("button", { name: "Request swap" })).toBeNull()
+  );
+});
+
+test("Request swap opens the form, and sending it shows Request sent", async () => {
+  stubApi(adaUser);
+  renderPage();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Request swap" }));
+
+  expect(
+    screen.getByRole("form", { name: "Swap request to Bob" })
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("I teach")).toHaveValue("Guitar");
+  expect(screen.getByLabelText("I want to learn")).toHaveValue("Guitar");
+
+  fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "Request sent to Bob"
+  );
+  expect(screen.queryByRole("form")).toBeNull();
+});
+
+test("Cancel closes the form again", async () => {
+  stubApi(adaUser);
+  renderPage();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Request swap" }));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+  expect(screen.queryByRole("form")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Request swap" })
+  ).toBeInTheDocument();
+});
