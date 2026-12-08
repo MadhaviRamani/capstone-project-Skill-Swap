@@ -170,3 +170,8 @@ export function usersKey(skill: string): string {
     ? "/users"
     : `/users?${new URLSearchParams({ skill: search }).toString()}`;
 }
+
+/** SWR key for one user's profile (GET /api/users/:id, a `Profile`). */
+export function userKey(id: string): string {
+  return `/users/${encodeURIComponent(id)}`;
+}

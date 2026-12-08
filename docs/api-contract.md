@@ -62,10 +62,12 @@ Public: no login needed.
 | ------------------------------ | ---- | ---------------------------------------------------------------- | --------------------------------------- |
 | `GET /api/users`               |      | 200 `[{ "id", "name", "bio", "location", "offered", "wanted" }]` |                                         |
 | `GET /api/users?skill=<skill>` |      | 200 only the users who offer that skill (same shape)             | 400 `{ "error": "Skill must be text" }` |
+| `GET /api/users/:id`           |      | 200 one user (same shape)                                        | 404 `{ "error": "User not found" }`     |
 
 - Sorted by name. Each user has the same shape as `GET /api/profile/me`; `id` is the profile id.
 - `skill` is trimmed and must match a whole skill in `offered`, without case: `guitar` finds `"Guitar"`, not `"Guitarist"`. An empty `skill` lists everyone.
 - 400 when `skill` is given more than once (`?skill=a&skill=b`).
 - With a session, my own profile is not in the list.
+- `GET /api/users/:id`: `:id` is the `id` from the list. An unknown id gives 404 `"User not found"`; an id that is not a valid ObjectId gives 404 `"Not found"`.
 
 _New endpoints (swaps, …) are added here as they are built._

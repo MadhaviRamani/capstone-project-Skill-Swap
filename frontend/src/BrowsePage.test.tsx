@@ -114,3 +114,32 @@ test("shows the API's error", async () => {
     "Internal server error"
   );
 });
+
+test("opens a user's profile from the card and goes back to the same search", async () => {
+  stubFetch({
+    "/api/users": () => Response.json([bob, cleo]),
+    "/api/users?skill=Guitar": () => Response.json([bob]),
+    "/api/users/p2": () => Response.json({ ...bob, bio: "I play in a band." }),
+  });
+  renderPage();
+  await screen.findByText("Cleo");
+  search("Guitar");
+  // Wait for the search result: only Bob, no loading text.
+  await vi.waitFor(() => {
+    expect(screen.queryByText("Loading users…")).toBeNull();
+    expect(screen.queryByText("Cleo")).toBeNull();
+  });
+
+  fireEvent.click(screen.getByRole("button", { name: "Open Bob's profile" }));
+
+  expect(await screen.findByText("I play in a band.")).toBeInTheDocument();
+  expect(screen.queryByRole("search")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "← Back to list" }));
+
+  expect(screen.getByLabelText("Skill")).toHaveValue("Guitar");
+  expect(
+    await screen.findByRole("button", { name: "Open Bob's profile" })
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Cleo")).toBeNull();
+});
