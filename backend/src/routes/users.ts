@@ -38,3 +38,13 @@ usersRouter.get("/", async (request, response) => {
   });
   response.json(users);
 });
+
+/** GET /api/users/:id: one user's profile. Public. An id that is not an ObjectId gives 404 in the error handler. */
+usersRouter.get("/:id", async (request, response) => {
+  const user = await Profile.findById(request.params.id);
+  if (!user) {
+    response.status(404).json({ error: "User not found" });
+    return;
+  }
+  response.json(user);
+});

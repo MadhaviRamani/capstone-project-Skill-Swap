@@ -127,3 +127,44 @@ describe("with a session", () => {
     );
   });
 });
+
+describe("GET /api/users/:id", () => {
+  beforeEach(() => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+  });
+
+  test("answers 200 with the profile, without a login", async () => {
+    const findById = vi.spyOn(Profile, "findById").mockResolvedValue(bob);
+
+    const response = await request(app).get(`/api/users/${String(bob._id)}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      id: String(bob._id),
+      name: "Bob",
+      bio: "",
+      location: "",
+      offered: ["Guitar", "Chess"],
+      wanted: [],
+    });
+    expect(findById).toHaveBeenCalledWith(String(bob._id));
+  });
+
+  test("answers 404 for an unknown id", async () => {
+    vi.spyOn(Profile, "findById").mockResolvedValue(null);
+
+    const response = await request(app).get(
+      "/api/users/000000000000000000000000"
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: "User not found" });
+  });
+
+  test("answers 404 for an id that is not an ObjectId", async () => {
+    const response = await request(app).get("/api/users/abc");
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: "Not found" });
+  });
+});
