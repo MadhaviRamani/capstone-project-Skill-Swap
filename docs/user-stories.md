@@ -6,20 +6,20 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 
 ## Overview
 
-| #   | Story                                        | Priority | Status   | Issue                                                                       |
-| --- | -------------------------------------------- | -------- | -------- | --------------------------------------------------------------------------- |
-| 0   | Project setup                                | MVP      | ✅ Done  | —                                                                           |
-| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done  | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1) |
-| 2   | Setup: CI pipeline                           | Setup    | ✅ Done  | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2) |
-| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done  | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3) |
-| 4   | Sign up and log in                           | MVP      | ✅ Done  | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7) |
-| 5   | Create and edit my profile                   | MVP      | ✅ Done  | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8) |
-| 6   | Add skills I offer and want                  | MVP      | 📝 Draft |                                                                             |
-| 7   | Browse and search skills                     | MVP      | 📝 Draft |                                                                             |
-| 8   | See another user's profile                   | MVP      | 📝 Draft |                                                                             |
-| 9   | Send a swap request                          | MVP      | 📝 Draft |                                                                             |
-| 10  | Accept or decline a swap request             | MVP      | 📝 Draft |                                                                             |
-| 11  | See my swaps                                 | MVP      | 📝 Draft |                                                                             |
+| #   | Story                                        | Priority | Status   | Issue                                                                         |
+| --- | -------------------------------------------- | -------- | -------- | ----------------------------------------------------------------------------- |
+| 0   | Project setup                                | MVP      | ✅ Done  | —                                                                             |
+| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done  | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1)   |
+| 2   | Setup: CI pipeline                           | Setup    | ✅ Done  | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2)   |
+| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done  | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3)   |
+| 4   | Sign up and log in                           | MVP      | ✅ Done  | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7)   |
+| 5   | Create and edit my profile                   | MVP      | ✅ Done  | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8)   |
+| 6   | Add skills I offer and want                  | MVP      | ✅ Done  | [#9](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/9)   |
+| 7   | Browse and search skills                     | MVP      | ✅ Done  | [#10](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/10) |
+| 8   | See another user's profile                   | MVP      | ✅ Done  | [#11](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/11) |
+| 9   | Send a swap request                          | MVP      | 📝 Draft |                                                                               |
+| 10  | Accept or decline a swap request             | MVP      | 📝 Draft |                                                                               |
+| 11  | See my swaps                                 | MVP      | 📝 Draft |                                                                               |
 
 The story number is the same as the GitHub issue number.
 
@@ -117,7 +117,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 6: Add skills I offer and want
+## 6: Add skills I offer and want ✅
 
 **As a** logged-in user
 **I want to** add skills I can teach and skills I want to learn
@@ -125,16 +125,16 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** I can add and remove skills in two lists: "offered" and "wanted".
-- [ ] **API:** an empty skill name answers 400.
-- [ ] **UI:** my profile shows both lists, with a form to add a skill and a button to remove one.
-- [ ] A skill cannot be added twice to the same list.
+- [x] **API:** I can add and remove skills in two lists: "offered" and "wanted".
+- [x] **API:** an empty skill name answers 400.
+- [x] **UI:** my profile shows both lists, with a form to add a skill and a button to remove one.
+- [x] A skill cannot be added twice to the same list.
 
 **Depends on:** #5
 
 ---
 
-## 7: Browse and search skills
+## 7: Browse and search skills ✅
 
 **As a** user
 **I want to** see other people and search them by skill
@@ -142,16 +142,16 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `GET /api/users` lists users with their offered and wanted skills.
-- [ ] **API:** `GET /api/users?skill=guitar` returns only users who offer that skill (case-insensitive).
-- [ ] **UI:** a list of user cards with name and skills, and a search field.
-- [ ] **UI:** loading, error and "no results" states are shown.
+- [x] **API:** `GET /api/users` lists users with their offered and wanted skills.
+- [x] **API:** `GET /api/users?skill=guitar` returns only users who offer that skill (case-insensitive).
+- [x] **UI:** a list of user cards with name and skills, and a search field.
+- [x] **UI:** loading, error and "no results" states are shown.
 
 **Depends on:** #6
 
 ---
 
-## 8: See another user's profile
+## 8: See another user's profile ✅
 
 **As a** user
 **I want to** open someone's profile
@@ -159,8 +159,8 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `GET /api/users/:id` answers 200 with the profile, 404 for an unknown id.
-- [ ] **UI:** clicking a user card opens their profile with bio, location and skills.
+- [x] **API:** `GET /api/users/:id` answers 200 with the profile, 404 for an unknown id.
+- [x] **UI:** clicking a user card opens their profile with bio, location and skills.
 
 **Depends on:** #7
 
