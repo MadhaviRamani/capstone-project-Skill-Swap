@@ -35,6 +35,17 @@ function stubApi(user: object | null) {
         offered: [],
         wanted: [],
       }),
+    "/api/users": () =>
+      Response.json([
+        {
+          id: "p2",
+          name: "Bob",
+          bio: "",
+          location: "",
+          offered: ["Guitar"],
+          wanted: [],
+        },
+      ]),
   };
   vi.stubGlobal(
     "fetch",
@@ -76,4 +87,16 @@ test("shows no My profile button when not logged in", async () => {
     await screen.findByRole("button", { name: "Log in" })
   ).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "My profile" })).toBeNull();
+});
+
+test("anyone can open Browse and see the users", async () => {
+  stubApi(null);
+  renderApp();
+
+  fireEvent.click(screen.getByRole("button", { name: "Browse" }));
+
+  expect(
+    screen.getByRole("heading", { name: "Browse skills" })
+  ).toBeInTheDocument();
+  expect(await screen.findByText("Bob")).toBeInTheDocument();
 });

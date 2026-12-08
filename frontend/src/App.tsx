@@ -3,30 +3,38 @@ import useSWR from "swr";
 
 import { fetcher, getErrorMessage, getMe, type User } from "./api";
 import AuthBar from "./AuthBar";
+import BrowsePage from "./BrowsePage";
 import ProfilePage from "./ProfilePage";
 
 type Health = { status: string };
-type Page = "home" | "profile";
+type Page = "home" | "browse" | "profile";
 
 export default function App() {
   // Same key as AuthBar: SWR loads /me only once.
   const { data: user } = useSWR<User | null>("/me", getMe);
   const [page, setPage] = useState<Page>("home");
+  // My profile needs a login: without one, show Home instead.
+  const shown: Page = page === "profile" && !user ? "home" : page;
 
   return (
     <main className="app">
       <AuthBar />
-      {user && (
-        <nav className="nav">
-          <button type="button" onClick={() => setPage("home")}>
-            Home
-          </button>
+      <nav className="nav">
+        <button type="button" onClick={() => setPage("home")}>
+          Home
+        </button>
+        <button type="button" onClick={() => setPage("browse")}>
+          Browse
+        </button>
+        {user && (
           <button type="button" onClick={() => setPage("profile")}>
             My profile
           </button>
-        </nav>
-      )}
-      {user && page === "profile" ? <ProfilePage /> : <Home />}
+        )}
+      </nav>
+      {shown === "home" && <Home />}
+      {shown === "browse" && <BrowsePage />}
+      {shown === "profile" && <ProfilePage />}
     </main>
   );
 }
