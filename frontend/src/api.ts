@@ -118,10 +118,14 @@ export type Profile = {
   name: string;
   bio: string;
   location: string;
+  /** Skills I can teach. */
+  offered: string[];
+  /** Skills I want to learn. */
+  wanted: string[];
 };
 
 /** The fields PUT /api/profile/me saves. */
-export type ProfileInput = Omit<Profile, "id">;
+export type ProfileInput = Pick<Profile, "name" | "bio" | "location">;
 
 /** SWR key for my profile. */
 export const PROFILE_KEY = "/profile/me";
@@ -129,5 +133,32 @@ export const PROFILE_KEY = "/profile/me";
 /** Saves my profile and returns it as the API stored it. */
 export async function saveProfile(input: ProfileInput): Promise<Profile> {
   const response = await postJson(PROFILE_KEY, input, "PUT");
+  return response.json() as Promise<Profile>;
+}
+
+/** The two skill lists of a profile. */
+export type SkillList = "offered" | "wanted";
+
+/** Adds a skill to one of my lists and returns my updated profile. */
+export async function addSkill(
+  list: SkillList,
+  name: string
+): Promise<Profile> {
+  const response = await postJson(`${PROFILE_KEY}/skills/${list}`, { name });
+  return response.json() as Promise<Profile>;
+}
+
+/** Removes a skill from one of my lists and returns my updated profile. */
+export async function removeSkill(
+  list: SkillList,
+  name: string
+): Promise<Profile> {
+  const response = await request(
+    `${PROFILE_KEY}/skills/${list}/${encodeURIComponent(name)}`,
+    { method: "DELETE" }
+  );
+  if (!response.ok) {
+    return throwApiError(response);
+  }
   return response.json() as Promise<Profile>;
 }
