@@ -6,20 +6,20 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 
 ## Overview
 
-| #   | Story                                        | Priority | Status         | Issue                                                                       |
-| --- | -------------------------------------------- | -------- | -------------- | --------------------------------------------------------------------------- |
-| 0   | Project setup                                | MVP      | ✅ Done        | —                                                                           |
-| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done        | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1) |
-| 2   | Setup: CI pipeline                           | Setup    | ✅ Done        | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2) |
-| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done        | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3) |
-| 4   | Sign up and log in                           | MVP      | ✅ Done        | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7) |
-| 5   | Create and edit my profile                   | MVP      | 🚧 In progress | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8) |
-| 6   | Add skills I offer and want                  | MVP      | 📝 Draft       |                                                                             |
-| 7   | Browse and search skills                     | MVP      | 📝 Draft       |                                                                             |
-| 8   | See another user's profile                   | MVP      | 📝 Draft       |                                                                             |
-| 9   | Send a swap request                          | MVP      | 📝 Draft       |                                                                             |
-| 10  | Accept or decline a swap request             | MVP      | 📝 Draft       |                                                                             |
-| 11  | See my swaps                                 | MVP      | 📝 Draft       |                                                                             |
+| #   | Story                                        | Priority | Status   | Issue                                                                       |
+| --- | -------------------------------------------- | -------- | -------- | --------------------------------------------------------------------------- |
+| 0   | Project setup                                | MVP      | ✅ Done  | —                                                                           |
+| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done  | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1) |
+| 2   | Setup: CI pipeline                           | Setup    | ✅ Done  | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2) |
+| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done  | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3) |
+| 4   | Sign up and log in                           | MVP      | ✅ Done  | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7) |
+| 5   | Create and edit my profile                   | MVP      | ✅ Done  | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8) |
+| 6   | Add skills I offer and want                  | MVP      | 📝 Draft |                                                                             |
+| 7   | Browse and search skills                     | MVP      | 📝 Draft |                                                                             |
+| 8   | See another user's profile                   | MVP      | 📝 Draft |                                                                             |
+| 9   | Send a swap request                          | MVP      | 📝 Draft |                                                                             |
+| 10  | Accept or decline a swap request             | MVP      | 📝 Draft |                                                                             |
+| 11  | See my swaps                                 | MVP      | 📝 Draft |                                                                             |
 
 The story number is the same as the GitHub issue number.
 
@@ -100,7 +100,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 5: Create and edit my profile
+## 5: Create and edit my profile ✅
 
 **As a** logged-in user
 **I want to** fill in my profile (name, bio, location)
@@ -108,10 +108,10 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `GET /api/profile/me` answers 200 with my profile.
-- [ ] **API:** `PUT /api/profile/me` saves name, bio and location; an empty name answers 400.
-- [ ] **UI:** a profile page with a form to edit these fields.
-- [ ] The changes are still there after a reload.
+- [x] **API:** `GET /api/profile/me` answers 200 with my profile.
+- [x] **API:** `PUT /api/profile/me` saves name, bio and location; an empty name answers 400.
+- [x] **UI:** a profile page with a form to edit these fields.
+- [x] The changes are still there after a reload.
 
 **Depends on:** #4
 
