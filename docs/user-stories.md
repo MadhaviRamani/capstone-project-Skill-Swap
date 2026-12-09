@@ -21,7 +21,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 10  | Accept or decline a swap request             | MVP      | ✅ Done | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
 | 11  | See my swaps                                 | MVP      | ✅ Done | [#14](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/14) |
 
-The story number is the same as the GitHub issue number.
+The story number is not the GitHub issue number: the **Issue** column links each story to its issue. Use the issue number with `/solve-issue`.
 
 **Priority:** `Setup` = do first · `MVP` = must be done by the deadline · `Nice` = only if there is time left
 **Status:** 📝 Draft → 🎫 Issue created → 🚧 In progress → ✅ Done
