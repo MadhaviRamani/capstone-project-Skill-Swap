@@ -60,23 +60,92 @@ function renderPage() {
   );
 }
 
-test("lists only the received requests with name, skills, message and status", async () => {
+const sentToDavid = {
+  ...sentToBob,
+  id: "s4",
+  to: "p4",
+  offeredSkill: "Guitar",
+  wantedSkill: "Chess",
+  status: "declined",
+  toName: "David",
+};
+const acceptedFromAda = {
+  ...sentToBob,
+  id: "s5",
+  to: "p5",
+  offeredSkill: "Guitar",
+  wantedSkill: "Yoga",
+  status: "accepted",
+  toName: "Emma",
+};
+
+/** The list items of one section of the page. */
+function itemsIn(section: string) {
+  return within(screen.getByRole("region", { name: section })).queryAllByRole(
+    "listitem"
+  );
+}
+
+test("lists received requests with name, skills, message and status", async () => {
   stubFetch({
     "GET /api/swaps": () => Response.json([fromBob, fromClara, sentToBob]),
   });
   renderPage();
 
   expect(screen.getByText("Loading swaps…")).toBeInTheDocument();
-  const received = await screen.findByRole("region", { name: "Received" });
-  const items = within(received).getAllByRole("listitem");
-  expect(items).toHaveLength(2);
+  await screen.findByRole("region", { name: "Received" });
+  const items = itemsIn("Received");
+  expect(items).toHaveLength(1);
   expect(items[0]).toHaveTextContent(
     "Bob teaches you Spanish, you teach Guitar"
   );
+  expect(items[0]).toHaveTextContent("From Bob");
   expect(items[0]).toHaveTextContent("“Hola!”");
   expect(items[0]).toHaveTextContent("Pending");
-  expect(items[1]).toHaveTextContent("Clara teaches you Piano");
-  expect(items[1]).toHaveTextContent("Accepted");
+});
+
+test("lists sent requests from my point of view, without buttons", async () => {
+  stubFetch({
+    "GET /api/swaps": () => Response.json([fromBob, sentToBob, sentToDavid]),
+  });
+  renderPage();
+
+  await screen.findByRole("region", { name: "Sent" });
+  const items = itemsIn("Sent");
+  expect(items).toHaveLength(2);
+  expect(items[0]).toHaveTextContent(
+    "Bob teaches you Guitar, you teach Spanish"
+  );
+  expect(items[0]).toHaveTextContent("To Bob");
+  expect(items[0]).toHaveTextContent("Pending");
+  expect(items[1]).toHaveTextContent(
+    "David teaches you Chess, you teach Guitar"
+  );
+  expect(items[1]).toHaveTextContent("Declined");
+  for (const item of items) {
+    expect(within(item).queryByRole("button")).toBeNull();
+  }
+});
+
+test("puts accepted swaps, sent and received, only under Accepted", async () => {
+  stubFetch({
+    "GET /api/swaps": () =>
+      Response.json([fromBob, fromClara, sentToBob, acceptedFromAda]),
+  });
+  renderPage();
+
+  await screen.findByRole("region", { name: "Accepted" });
+  const items = itemsIn("Accepted");
+  expect(items).toHaveLength(2);
+  expect(items[0]).toHaveTextContent(
+    "Clara teaches you Piano, you teach Guitar"
+  );
+  expect(items[0]).toHaveTextContent("From Clara");
+  expect(items[0]).toHaveTextContent("Accepted");
+  expect(items[1]).toHaveTextContent("Emma teaches you Yoga, you teach Guitar");
+  expect(items[1]).toHaveTextContent("To Emma");
+  expect(itemsIn("Received")).toHaveLength(1);
+  expect(itemsIn("Sent")).toHaveLength(1);
 });
 
 test("shows Accept and Decline only for pending requests", async () => {
@@ -96,11 +165,11 @@ test("shows Accept and Decline only for pending requests", async () => {
 });
 
 test.each([
-  ["Accept", "accepted", "Accepted"],
-  ["Decline", "declined", "Declined"],
+  ["Accept", "accepted", "Accepted", "✅ Accepted"],
+  ["Decline", "declined", "Received", "❌ Declined"],
 ])(
   "%s sends the answer and shows the new status",
-  async (button, status, label) => {
+  async (button, status, section, label) => {
     const fetchMock = stubFetch({
       "GET /api/swaps": () => Response.json([fromBob]),
       "PUT /api/swaps/s1": (init) =>
@@ -110,7 +179,10 @@ test.each([
 
     fireEvent.click(await screen.findByRole("button", { name: button }));
 
-    expect(await screen.findByText(new RegExp(label))).toBeInTheDocument();
+    expect(await screen.findByText(label)).toBeInTheDocument();
+    const items = itemsIn(section);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent("Bob teaches you Spanish");
     expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
     const put = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT");
     expect(JSON.parse(put?.[1]?.body as string)).toEqual({ status });
@@ -143,6 +215,17 @@ test("says so when no requests were received", async () => {
   expect(
     await screen.findByText("No requests received yet.")
   ).toBeInTheDocument();
+});
+
+test("says so in every section when there are no swaps", async () => {
+  stubFetch({ "GET /api/swaps": () => Response.json([]) });
+  renderPage();
+
+  expect(
+    await screen.findByText("No requests received yet.")
+  ).toBeInTheDocument();
+  expect(screen.getByText("No requests sent yet.")).toBeInTheDocument();
+  expect(screen.getByText("No accepted swaps yet.")).toBeInTheDocument();
 });
 
 test("shows the API's error when the swaps cannot be loaded", async () => {

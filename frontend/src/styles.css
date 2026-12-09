@@ -190,6 +190,11 @@ body {
   font-style: italic;
 }
 
+.swap-direction {
+  color: #555555;
+  font-size: 0.9rem;
+}
+
 .swap-buttons {
   display: flex;
   gap: 0.5rem;
