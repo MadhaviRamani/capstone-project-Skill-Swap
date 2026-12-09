@@ -6,20 +6,22 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 
 ## Overview
 
-| #   | Story                                        | Priority | Status  | Issue                                                                         |
-| --- | -------------------------------------------- | -------- | ------- | ----------------------------------------------------------------------------- |
-| 0   | Project setup                                | MVP      | ✅ Done | —                                                                             |
-| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1)   |
-| 2   | Setup: CI pipeline                           | Setup    | ✅ Done | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2)   |
-| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3)   |
-| 4   | Sign up and log in                           | MVP      | ✅ Done | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7)   |
-| 5   | Create and edit my profile                   | MVP      | ✅ Done | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8)   |
-| 6   | Add skills I offer and want                  | MVP      | ✅ Done | [#9](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/9)   |
-| 7   | Browse and search skills                     | MVP      | ✅ Done | [#10](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/10) |
-| 8   | See another user's profile                   | MVP      | ✅ Done | [#11](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/11) |
-| 9   | Send a swap request                          | MVP      | ✅ Done | [#12](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/12) |
-| 10  | Accept or decline a swap request             | MVP      | ✅ Done | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
-| 11  | See my swaps                                 | MVP      | ✅ Done | [#14](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/14) |
+| #   | Story                                        | Priority | Status           | Issue                                                                         |
+| --- | -------------------------------------------- | -------- | ---------------- | ----------------------------------------------------------------------------- |
+| 0   | Project setup                                | MVP      | ✅ Done          | —                                                                             |
+| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done          | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1)   |
+| 2   | Setup: CI pipeline                           | Setup    | ✅ Done          | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2)   |
+| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done          | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3)   |
+| 4   | Sign up and log in                           | MVP      | ✅ Done          | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7)   |
+| 5   | Create and edit my profile                   | MVP      | ✅ Done          | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8)   |
+| 6   | Add skills I offer and want                  | MVP      | ✅ Done          | [#9](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/9)   |
+| 7   | Browse and search skills                     | MVP      | ✅ Done          | [#10](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/10) |
+| 8   | See another user's profile                   | MVP      | ✅ Done          | [#11](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/11) |
+| 9   | Send a swap request                          | MVP      | ✅ Done          | [#12](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/12) |
+| 10  | Accept or decline a swap request             | MVP      | ✅ Done          | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
+| 11  | See my swaps                                 | MVP      | ✅ Done          | [#14](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/14) |
+| 12  | Online or in person                          | Nice     | 🎫 Issue created | [#30](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/30) |
+| 13  | Book a session for a swap                    | Nice     | 🎫 Issue created | [#31](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/31) |
 
 The story number is not the GitHub issue number: the **Issue** column links each story to its issue. Use the issue number with `/solve-issue`.
 
@@ -211,6 +213,42 @@ The full text with all acceptance criteria is in the GitHub issues.
 - [x] **UI:** each swap shows the other person, both skills and the status.
 
 **Depends on:** #10
+
+---
+
+## 12: Online or in person
+
+**As a** user
+**I want to** say whether I swap online, in person or both
+**so that** others know how we can meet.
+
+### Acceptance Criteria
+
+- [ ] **API:** the profile gets `meetingMode`: `online`, `in-person` or `both` (default `both`). `PUT /api/profile/me` can change it; any other value answers 400.
+- [ ] **API:** `GET /api/users?mode=online` (or `in-person`) only lists users who can meet that way (`both` counts for either).
+- [ ] **UI:** "My profile" has a choice "Online / In person / Both".
+- [ ] **UI:** user cards and profiles show 💻 Online and/or 🤝 In person; Browse has a filter for it.
+
+**Depends on:** #5, #7
+
+---
+
+## 13: Book a session for a swap
+
+**As a** user with an accepted swap
+**I want to** book a session with date, time and a place or video link
+**so that** we actually meet.
+
+### Acceptance Criteria
+
+- [ ] **API:** `POST /api/swaps/:id/sessions`: either person of an accepted swap proposes a session with a future date and time and a type: `online` with a meeting link (`https://`, e.g. Zoom or Google Meet) or `in-person` with a place.
+- [ ] **API:** `PUT /api/swaps/:id/sessions/:sessionId`: the other person confirms or declines a proposed session.
+- [ ] **UI:** each accepted swap in "My swaps" has "Book a session" with date and time, Online / In person, and the link or place.
+- [ ] **UI:** sessions show under their swap with their status; a confirmed online session has a "Join meeting" link.
+
+**Hint:** meeting links are pasted by the user. No Zoom or Google API, no new secrets or dependencies.
+
+**Depends on:** #10, #11
 
 ---
 
