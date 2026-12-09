@@ -1,27 +1,40 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import { expect, test, vi } from "vitest";
 
 import App from "./App";
 
-test("shows the heading Skill Swap", () => {
-  // No backend in tests: answer the health check with a fake response.
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue(Response.json({ status: "ok" }))
-  );
+const ada = { id: "u1", name: "Ada", email: "ada@example.com", image: null };
 
-  render(<App />);
+const bobPartner = {
+  id: "p2",
+  name: "Bob",
+  location: "Berlin",
+  swaps: [
+    { id: "s1", theyTeach: "Spanish", iTeach: "Guitar" },
+    { id: "s2", theyTeach: "Cooking", iTeach: "Math" },
+  ],
+};
 
-  expect(
-    screen.getByRole("heading", { name: "Skill Swap" })
-  ).toBeInTheDocument();
-});
-
-/** Answers fetch by path; logged in as Ada unless `user` is null. */
-function stubApi(user: object | null) {
+/**
+ * Answers fetch by path; logged in as Ada unless `user` is null.
+ * `partners` is the answer of GET /api/partners.
+ */
+function stubApi(
+  user: object | null,
+  partners: () => Response = () => Response.json([])
+) {
   const routes: Record<string, () => Response> = {
-    "/api/health": () => Response.json({ status: "ok" }),
+    "/api/partners": partners,
+    "/api/users/p2": () =>
+      Response.json({
+        id: "p2",
+        name: "Bob",
+        bio: "Hola!",
+        location: "Berlin",
+        offered: ["Spanish"],
+        wanted: [],
+      }),
     "/api/me": () =>
       user
         ? Response.json(user)
@@ -76,7 +89,7 @@ test("a logged-in user can open My profile and go back Home", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Home" }));
 
   expect(
-    screen.getByRole("heading", { name: "Skill Swap" })
+    screen.getByRole("heading", { name: "My swap partners" })
   ).toBeInTheDocument();
 });
 
@@ -112,4 +125,70 @@ test("a logged-in user can open My swaps", async () => {
   expect(
     await screen.findByText("No requests received yet.")
   ).toBeInTheDocument();
+});
+
+test("Home shows my swap partners with the swaps from my point of view", async () => {
+  stubApi(ada, () => Response.json([bobPartner]));
+  renderApp();
+
+  const partners = await screen.findByRole("region", {
+    name: "My swap partners",
+  });
+  expect(await within(partners).findByText("Bob")).toBeInTheDocument();
+  expect(within(partners).getByText("Berlin")).toBeInTheDocument();
+  const swaps = within(partners).getAllByRole("listitem").slice(1);
+  expect(swaps[0]).toHaveTextContent(
+    "Bob teaches you Spanish, you teach Guitar"
+  );
+  expect(swaps[1]).toHaveTextContent("Bob teaches you Cooking, you teach Math");
+  expect(within(partners).queryByRole("button", { name: /chat/i })).toBeNull();
+});
+
+test("View profile opens the partner's profile and Back returns to Home", async () => {
+  stubApi(ada, () => Response.json([bobPartner]));
+  renderApp();
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "View Bob's profile" })
+  );
+
+  expect(await screen.findByText("Hola!")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "← Back to list" }));
+
+  expect(
+    await screen.findByRole("button", { name: "View Bob's profile" })
+  ).toBeInTheDocument();
+});
+
+test("Home says so when I have no swap partners yet", async () => {
+  stubApi(ada);
+  renderApp();
+
+  expect(
+    await screen.findByText(
+      "No swap partners yet. Accept or send a request to get started."
+    )
+  ).toBeInTheDocument();
+});
+
+test("Home shows the API's error when the partners cannot be loaded", async () => {
+  stubApi(ada, () =>
+    Response.json({ error: "Something went wrong" }, { status: 500 })
+  );
+  renderApp();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Something went wrong"
+  );
+});
+
+test("Home shows no swap partners when not logged in", async () => {
+  stubApi(null);
+  renderApp();
+
+  expect(
+    await screen.findByRole("button", { name: "Log in" })
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "My swap partners" })).toBeNull();
+  expect(screen.queryByText("Loading partners…")).toBeNull();
 });

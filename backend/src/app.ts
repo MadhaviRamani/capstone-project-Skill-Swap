@@ -5,6 +5,7 @@ import express from "express";
 import { auth } from "./auth";
 import { errorHandler, notFound } from "./middleware/errors";
 import { meRouter } from "./routes/me";
+import { partnersRouter } from "./routes/partners";
 import { profileRouter } from "./routes/profile";
 import { swapsRouter } from "./routes/swaps";
 import { usersRouter } from "./routes/users";
@@ -37,6 +38,7 @@ app.use("/api/me", meRouter);
 app.use("/api/profile", profileRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/swaps", swapsRouter);
+app.use("/api/partners", partnersRouter);
 
 // Always last: the 404 handler, then the error handler.
 app.use(notFound);
