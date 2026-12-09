@@ -9,21 +9,25 @@ import {
   type SwapListItem,
 } from "./api";
 
+type Answer = "accepted" | "declined";
+
 const STATUS_LABELS: Record<SwapListItem["status"], string> = {
   pending: "⏳ Pending",
   accepted: "✅ Accepted",
   declined: "❌ Declined",
 };
 
-/** My swaps. For now: the requests I received, with Accept and Decline for pending ones. */
+/**
+ * My swaps in three sections. Each swap is in exactly one: accepted swaps
+ * (sent or received) under "Accepted", the rest under "Received" or "Sent".
+ */
 export default function SwapsPage() {
   const { data, error, isLoading, mutate } = useSWR<SwapListItem[]>(
     SWAPS_KEY,
     fetcher
   );
-  const received = data?.filter((swap) => swap.direction === "received");
 
-  async function handleAnswer(id: string, status: "accepted" | "declined") {
+  async function handleAnswer(id: string, status: Answer) {
     const updated = await answerSwap(id, status);
     await mutate(
       (current) =>
@@ -32,44 +36,89 @@ export default function SwapsPage() {
     );
   }
 
+  const open = data?.filter((swap) => swap.status !== "accepted");
+
   return (
     <section className="swaps">
       <h2>My swaps</h2>
       {isLoading && <p>Loading swaps…</p>}
       {error && <p role="alert">❌ {getErrorMessage(error)}</p>}
-      {received && (
-        <section aria-label="Received">
-          <h3>Received</h3>
-          {received.length === 0 ? (
-            <p>No requests received yet.</p>
-          ) : (
-            <ul className="swap-list">
-              {received.map((swap) => (
-                <ReceivedSwap
-                  key={swap.id}
-                  swap={swap}
-                  onAnswer={handleAnswer}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
+      {data && open && (
+        <>
+          <SwapSection
+            title="Received"
+            empty="No requests received yet."
+            swaps={open.filter((swap) => swap.direction === "received")}
+            onAnswer={handleAnswer}
+          />
+          <SwapSection
+            title="Sent"
+            empty="No requests sent yet."
+            swaps={open.filter((swap) => swap.direction === "sent")}
+            onAnswer={handleAnswer}
+          />
+          <SwapSection
+            title="Accepted"
+            empty="No accepted swaps yet."
+            swaps={data.filter((swap) => swap.status === "accepted")}
+            onAnswer={handleAnswer}
+          />
+        </>
       )}
     </section>
   );
 }
 
-type ReceivedSwapProps = {
-  swap: SwapListItem;
-  onAnswer: (id: string, status: "accepted" | "declined") => Promise<void>;
+type SwapSectionProps = {
+  title: string;
+  empty: string;
+  swaps: SwapListItem[];
+  onAnswer: (id: string, status: Answer) => Promise<void>;
 };
 
-/** One request I received: who, which skills, the message, the status and, while pending, the buttons. */
-function ReceivedSwap({ swap, onAnswer }: Readonly<ReceivedSwapProps>) {
+/** One section of the page: a heading and its swaps, or a message when it has none. */
+function SwapSection({
+  title,
+  empty,
+  swaps,
+  onAnswer,
+}: Readonly<SwapSectionProps>) {
+  return (
+    <section aria-label={title}>
+      <h3>{title}</h3>
+      {swaps.length === 0 ? (
+        <p>{empty}</p>
+      ) : (
+        <ul className="swap-list">
+          {swaps.map((swap) => (
+            <SwapItem key={swap.id} swap={swap} onAnswer={onAnswer} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+type SwapItemProps = {
+  swap: SwapListItem;
+  onAnswer: (id: string, status: Answer) => Promise<void>;
+};
+
+/**
+ * One swap from my point of view: the other person, what they teach me, what
+ * I teach them, the message and the status. A pending request I received
+ * also gets Accept and Decline.
+ */
+function SwapItem({ swap, onAnswer }: Readonly<SwapItemProps>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function answer(status: "accepted" | "declined") {
+  const received = swap.direction === "received";
+  const other = received ? swap.fromName : swap.toName;
+  const theyTeach = received ? swap.offeredSkill : swap.wantedSkill;
+  const iTeach = received ? swap.wantedSkill : swap.offeredSkill;
+
+  async function answer(status: Answer) {
     setBusy(true);
     setError(null);
     try {
@@ -84,13 +133,15 @@ function ReceivedSwap({ swap, onAnswer }: Readonly<ReceivedSwapProps>) {
   return (
     <li className="swap-item">
       <p>
-        <strong>{swap.fromName}</strong> teaches you{" "}
-        <strong>{swap.offeredSkill}</strong>, you teach{" "}
-        <strong>{swap.wantedSkill}</strong>
+        <strong>{other}</strong> teaches you <strong>{theyTeach}</strong>, you
+        teach <strong>{iTeach}</strong>
+      </p>
+      <p className="swap-direction">
+        {received ? "From" : "To"} {other}
       </p>
       {swap.message && <p className="swap-message">“{swap.message}”</p>}
       <p className="swap-status">{STATUS_LABELS[swap.status]}</p>
-      {swap.status === "pending" && (
+      {received && swap.status === "pending" && (
         <div className="swap-buttons">
           <button
             type="button"
