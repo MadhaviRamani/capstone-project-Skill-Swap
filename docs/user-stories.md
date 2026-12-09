@@ -6,20 +6,20 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 
 ## Overview
 
-| #   | Story                                        | Priority | Status   | Issue                                                                         |
-| --- | -------------------------------------------- | -------- | -------- | ----------------------------------------------------------------------------- |
-| 0   | Project setup                                | MVP      | ✅ Done  | —                                                                             |
-| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done  | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1)   |
-| 2   | Setup: CI pipeline                           | Setup    | ✅ Done  | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2)   |
-| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done  | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3)   |
-| 4   | Sign up and log in                           | MVP      | ✅ Done  | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7)   |
-| 5   | Create and edit my profile                   | MVP      | ✅ Done  | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8)   |
-| 6   | Add skills I offer and want                  | MVP      | ✅ Done  | [#9](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/9)   |
-| 7   | Browse and search skills                     | MVP      | ✅ Done  | [#10](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/10) |
-| 8   | See another user's profile                   | MVP      | ✅ Done  | [#11](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/11) |
-| 9   | Send a swap request                          | MVP      | ✅ Done  | [#12](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/12) |
-| 10  | Accept or decline a swap request             | MVP      | ✅ Done  | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
-| 11  | See my swaps                                 | MVP      | 📝 Draft |                                                                               |
+| #   | Story                                        | Priority | Status  | Issue                                                                         |
+| --- | -------------------------------------------- | -------- | ------- | ----------------------------------------------------------------------------- |
+| 0   | Project setup                                | MVP      | ✅ Done | —                                                                             |
+| 1   | Setup: Tooling and CLAUDE.md                 | Setup    | ✅ Done | [#1](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/1)   |
+| 2   | Setup: CI pipeline                           | Setup    | ✅ Done | [#2](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/2)   |
+| 3   | Setup: SonarQube Cloud and branch protection | Setup    | ✅ Done | [#3](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/3)   |
+| 4   | Sign up and log in                           | MVP      | ✅ Done | [#7](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/7)   |
+| 5   | Create and edit my profile                   | MVP      | ✅ Done | [#8](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/8)   |
+| 6   | Add skills I offer and want                  | MVP      | ✅ Done | [#9](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/9)   |
+| 7   | Browse and search skills                     | MVP      | ✅ Done | [#10](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/10) |
+| 8   | See another user's profile                   | MVP      | ✅ Done | [#11](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/11) |
+| 9   | Send a swap request                          | MVP      | ✅ Done | [#12](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/12) |
+| 10  | Accept or decline a swap request             | MVP      | ✅ Done | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
+| 11  | See my swaps                                 | MVP      | ✅ Done | [#14](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/14) |
 
 The story number is the same as the GitHub issue number.
 
@@ -198,7 +198,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 11: See my swaps
+## 11: See my swaps ✅
 
 **As a** logged-in user
 **I want to** see all my sent and received swaps with their status
@@ -206,9 +206,9 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `GET /api/swaps` lists my sent and received swaps.
-- [ ] **UI:** a "My swaps" page with the sections "Received", "Sent" and "Accepted".
-- [ ] **UI:** each swap shows the other person, both skills and the status.
+- [x] **API:** `GET /api/swaps` lists my sent and received swaps.
+- [x] **UI:** a "My swaps" page with the sections "Received", "Sent" and "Accepted".
+- [x] **UI:** each swap shows the other person, both skills and the status.
 
 **Depends on:** #10
 
