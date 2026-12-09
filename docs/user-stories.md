@@ -26,6 +26,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 15  | My swap partners on Home                     | Nice     | 🎫 Issue created | [#35](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/35) |
 | 16  | Chat with a swap partner                     | Nice     | 🎫 Issue created | [#36](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/36) |
 | 17  | Progress per swap                            | Nice     | 🎫 Issue created | [#38](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/38) |
+| 18  | Friend and best friend                       | Nice     | 🎫 Issue created | [#40](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/40) |
 
 The story number is not the GitHub issue number: the **Issue** column links each story to its issue. Use the issue number with `/solve-issue`.
 
@@ -324,6 +325,22 @@ The full text with all acceptance criteria is in the GitHub issues.
 **Hint:** independent of story 13: sessions are counted by hand.
 
 **Depends on:** #11
+
+---
+
+## 18: Friend and best friend
+
+**As a** user
+**I want to** see how close I am with each swap partner
+**so that** our progress feels rewarding.
+
+### Acceptance Criteria
+
+- [ ] **API:** each partner in `GET /api/partners` gets `level`: `"friend"` under 50 % progress (sessions done ÷ goal), `"best-friend"` at 50 % or more (completed = 100 %). With several swaps with the same person, the highest progress counts.
+- [ ] **UI:** partner cards on Home show 🤝 Friend or 💛 Best friend.
+- [ ] **UI:** accepted swaps in My swaps show the level next to the progress bar; reaching 50 % shows "🎉 {name} is now your best friend!".
+
+**Depends on:** #15, #17
 
 ---
 
