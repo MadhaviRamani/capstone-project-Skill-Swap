@@ -74,9 +74,11 @@ Public: no login needed.
 
 A swap request means: "I teach you `offeredSkill`, you teach me `wantedSkill`". All swap routes need a login: without a session they answer 401 `{ "error": "Not logged in" }`.
 
-| Method and path   | Body                                                                                             | Success                                                                                       | Errors                    |
-| ----------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------- |
-| `POST /api/swaps` | `{ "to": "<profile id>", "offeredSkill": "Guitar", "wantedSkill": "Spanish", "message": "..." }` | 201 `{ "id", "from", "to", "offeredSkill", "wantedSkill", "message", "status", "createdAt" }` | 400 (see below), 401, 404 |
+| Method and path      | Body                                                                                             | Success                                                                                       | Errors                    |
+| -------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------- |
+| `POST /api/swaps`    | `{ "to": "<profile id>", "offeredSkill": "Guitar", "wantedSkill": "Spanish", "message": "..." }` | 201 `{ "id", "from", "to", "offeredSkill", "wantedSkill", "message", "status", "createdAt" }` | 400 (see below), 401, 404 |
+| `GET /api/swaps`     |                                                                                                  | 200 the swaps I sent or received, newest first (see below)                                    | 401                       |
+| `PUT /api/swaps/:id` | `{ "status": "accepted" }` or `{ "status": "declined" }`                                         | 200 the updated swap (same shape as in the list)                                              | 400, 401, 403, 404, 409   |
 
 - `to` is a profile id, as `GET /api/users` lists it. `from` is my profile id.
 - `offeredSkill` must be one of **my** offered skills, `wantedSkill` one of **their** offered skills. Both are compared without case and saved as the profiles spell them.
@@ -84,5 +86,14 @@ A swap request means: "I teach you `offeredSkill`, you teach me `wantedSkill`". 
 - `status` is `"pending"` for a new request (later `"accepted"` or `"declined"`). `createdAt` is an ISO date.
 - 400 errors: `"To, offered skill and wanted skill are required"`, `"Message must be text"`, `"Message must be at most 500 characters"`, `"You cannot send a swap request to yourself"`, `"Offered skill must be one of your offered skills"`, `"Wanted skill must be one of their offered skills"`.
 - 404 `"User not found"` for an unknown `to`; `"Not found"` when `to` is not a valid ObjectId.
+
+**List and answer (`GET`, `PUT`)**
+
+- Each swap in the list has the fields of `POST` plus `"fromName"`, `"toName"` (the profile names, `"Unknown user"` if a profile is gone) and `"direction"`: `"sent"` (I am `from`) or `"received"` (I am `to`). Without a profile of my own, the list is `[]`.
+- `PUT` answers a request I **received** that is still `"pending"`.
+- 400 `"Status must be accepted or declined"`.
+- 403 `"Only the receiver can answer this request"` (also for the sender).
+- 404 `"Swap not found"` for an unknown id; `"Not found"` for an id that is not a valid ObjectId.
+- 409 `"This request was already answered"` when the status is no longer `"pending"`.
 
 _New endpoints (…) are added here as they are built._

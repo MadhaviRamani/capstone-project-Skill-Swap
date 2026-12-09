@@ -200,3 +200,26 @@ export async function sendSwapRequest(input: SwapInput): Promise<Swap> {
   const response = await postJson("/swaps", input);
   return response.json() as Promise<Swap>;
 }
+
+/** A swap in GET /api/swaps: the swap plus both names and whether I sent or received it. */
+export type SwapListItem = Swap & {
+  fromName: string;
+  toName: string;
+  direction: "sent" | "received";
+};
+
+/** SWR key for my swaps. */
+export const SWAPS_KEY = "/swaps";
+
+/** Accepts or declines a request I received and returns the updated swap. */
+export async function answerSwap(
+  id: string,
+  status: "accepted" | "declined"
+): Promise<SwapListItem> {
+  const response = await postJson(
+    `${SWAPS_KEY}/${encodeURIComponent(id)}`,
+    { status },
+    "PUT"
+  );
+  return response.json() as Promise<SwapListItem>;
+}

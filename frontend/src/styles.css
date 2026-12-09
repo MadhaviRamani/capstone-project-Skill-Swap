@@ -168,6 +168,33 @@ body {
   gap: 0.5rem;
 }
 
+.swap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.swap-item {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.swap-item p {
+  margin: 0 0 0.5rem;
+}
+
+.swap-message {
+  font-style: italic;
+}
+
+.swap-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .status {
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;

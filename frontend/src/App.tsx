@@ -5,16 +5,18 @@ import { fetcher, getErrorMessage, getMe, type User } from "./api";
 import AuthBar from "./AuthBar";
 import BrowsePage from "./BrowsePage";
 import ProfilePage from "./ProfilePage";
+import SwapsPage from "./SwapsPage";
 
 type Health = { status: string };
-type Page = "home" | "browse" | "profile";
+type Page = "home" | "browse" | "profile" | "swaps";
 
 export default function App() {
   // Same key as AuthBar: SWR loads /me only once.
   const { data: user } = useSWR<User | null>("/me", getMe);
   const [page, setPage] = useState<Page>("home");
-  // My profile needs a login: without one, show Home instead.
-  const shown: Page = page === "profile" && !user ? "home" : page;
+  // My profile and My swaps need a login: without one, show Home instead.
+  const needsLogin = page === "profile" || page === "swaps";
+  const shown: Page = needsLogin && !user ? "home" : page;
 
   return (
     <main className="app">
@@ -27,14 +29,20 @@ export default function App() {
           Browse
         </button>
         {user && (
-          <button type="button" onClick={() => setPage("profile")}>
-            My profile
-          </button>
+          <>
+            <button type="button" onClick={() => setPage("profile")}>
+              My profile
+            </button>
+            <button type="button" onClick={() => setPage("swaps")}>
+              My swaps
+            </button>
+          </>
         )}
       </nav>
       {shown === "home" && <Home />}
       {shown === "browse" && <BrowsePage />}
       {shown === "profile" && <ProfilePage />}
+      {shown === "swaps" && <SwapsPage />}
     </main>
   );
 }
