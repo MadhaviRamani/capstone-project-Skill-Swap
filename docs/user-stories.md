@@ -17,7 +17,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 6   | Add skills I offer and want                  | MVP      | ✅ Done  | [#9](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/9)   |
 | 7   | Browse and search skills                     | MVP      | ✅ Done  | [#10](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/10) |
 | 8   | See another user's profile                   | MVP      | ✅ Done  | [#11](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/11) |
-| 9   | Send a swap request                          | MVP      | 📝 Draft |                                                                               |
+| 9   | Send a swap request                          | MVP      | ✅ Done  | [#12](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/12) |
 | 10  | Accept or decline a swap request             | MVP      | 📝 Draft |                                                                               |
 | 11  | See my swaps                                 | MVP      | 📝 Draft |                                                                               |
 
@@ -166,7 +166,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 9: Send a swap request
+## 9: Send a swap request ✅
 
 **As a** logged-in user
 **I want to** send someone a swap request ("I teach you X, you teach me Y")
@@ -174,9 +174,9 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `POST /api/swaps` creates a request with status `pending`; I cannot send one to myself (400).
-- [ ] **API:** the offered skill must be one of mine, the wanted skill one of theirs (400 otherwise).
-- [ ] **UI:** a "Request swap" button on a profile opens a form to choose both skills and add a message.
+- [x] **API:** `POST /api/swaps` creates a request with status `pending`; I cannot send one to myself (400).
+- [x] **API:** the offered skill must be one of mine, the wanted skill one of theirs (400 otherwise).
+- [x] **UI:** a "Request swap" button on a profile opens a form to choose both skills and add a message.
 
 **Depends on:** #8
 
