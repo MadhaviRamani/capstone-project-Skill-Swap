@@ -23,6 +23,8 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 12  | Online or in person                          | Nice     | 🎫 Issue created | [#30](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/30) |
 | 13  | Book a session for a swap                    | Nice     | 🎫 Issue created | [#31](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/31) |
 | 14  | Active / not active                          | Nice     | 🎫 Issue created | [#33](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/33) |
+| 15  | My swap partners on Home                     | Nice     | 🎫 Issue created | [#35](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/35) |
+| 16  | Chat with a swap partner                     | Nice     | 🎫 Issue created | [#36](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/36) |
 
 The story number is not the GitHub issue number: the **Issue** column links each story to its issue. Use the issue number with `/solve-issue`.
 
@@ -267,6 +269,41 @@ The full text with all acceptance criteria is in the GitHub issues.
 - [ ] **UI:** user cards in Browse and the user profile show 🟢 Active or ⚪ Not active.
 
 **Depends on:** #5, #8
+
+---
+
+## 15: My swap partners on Home
+
+**As a** logged-in user
+**I want to** see the people I have an accepted swap with on my Home page
+**so that** I find my learning partners quickly.
+
+### Acceptance Criteria
+
+- [ ] **API:** `GET /api/partners` (login needed) lists everyone I share at least one accepted swap with (sent or received): `id`, `name`, `location` and the skills we swap. Each person appears once.
+- [ ] **UI:** logged in, Home shows "My swap partners" as cards with "View profile" and "Chat".
+- [ ] **UI:** with no partners Home says "No swap partners yet. Accept or send a request to get started."; logged out, Home stays as it is.
+
+**Depends on:** #10, #11
+
+---
+
+## 16: Chat with a swap partner
+
+**As a** user
+**I want to** send messages to my swap partners
+**so that** we can plan our sessions.
+
+### Acceptance Criteria
+
+- [ ] **API:** `GET /api/partners/:id/messages` returns the messages between us, oldest first.
+- [ ] **API:** `POST /api/partners/:id/messages` sends a message (text required, at most 1000 characters). Only between swap partners (403 otherwise).
+- [ ] **UI:** "Chat" opens a chat view with the messages (mine on the right, theirs on the left), a text field and "Send"; an empty chat says "No messages yet. Say hello!".
+- [ ] **UI:** new messages appear on their own every few seconds.
+
+**Hint:** load new messages every 5 seconds with SWR's `refreshInterval`. No live connection, no new dependencies.
+
+**Depends on:** #15
 
 ---
 
