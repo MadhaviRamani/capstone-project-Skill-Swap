@@ -223,3 +223,17 @@ export async function answerSwap(
   );
   return response.json() as Promise<SwapListItem>;
 }
+
+/** One accepted swap with a partner, from my point of view. */
+export type PartnerSwap = { id: string; theyTeach: string; iTeach: string };
+
+/** A swap partner in GET /api/partners: someone I share an accepted swap with. */
+export type Partner = {
+  id: string;
+  name: string;
+  location: string;
+  swaps: PartnerSwap[];
+};
+
+/** SWR key for my swap partners. */
+export const PARTNERS_KEY = "/partners";

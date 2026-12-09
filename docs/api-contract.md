@@ -96,4 +96,16 @@ A swap request means: "I teach you `offeredSkill`, you teach me `wantedSkill`". 
 - 404 `"Swap not found"` for an unknown id; `"Not found"` for an id that is not a valid ObjectId.
 - 409 `"This request was already answered"` when the status is no longer `"pending"`.
 
+## Partners
+
+My swap partners: everyone I share at least one **accepted** swap with. Needs a login: without a session it answers 401 `{ "error": "Not logged in" }`.
+
+| Method and path     | Body | Success                                                                                     | Errors |
+| ------------------- | ---- | ------------------------------------------------------------------------------------------- | ------ |
+| `GET /api/partners` |      | 200 `[{ "id", "name", "location", "swaps": [{ "id", "theyTeach", "iTeach" }] }]`, see below | 401    |
+
+- `id` is the partner's profile id (as in `GET /api/users/:id`); each partner appears once, sorted by name.
+- `swaps` are our accepted swaps, sent or received, from my point of view: `id` is the swap id, `theyTeach` what the partner teaches me, `iTeach` what I teach them.
+- Partners whose profile is gone are left out. Without a profile of my own or without accepted swaps, the list is `[]`.
+
 _New endpoints (…) are added here as they are built._

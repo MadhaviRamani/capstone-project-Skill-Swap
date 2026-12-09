@@ -1,13 +1,20 @@
 import { useState } from "react";
 import useSWR from "swr";
 
-import { fetcher, getErrorMessage, getMe, type User } from "./api";
+import {
+  fetcher,
+  getErrorMessage,
+  getMe,
+  PARTNERS_KEY,
+  type Partner,
+  type User,
+} from "./api";
 import AuthBar from "./AuthBar";
 import BrowsePage from "./BrowsePage";
 import ProfilePage from "./ProfilePage";
 import SwapsPage from "./SwapsPage";
+import UserPage from "./UserPage";
 
-type Health = { status: string };
 type Page = "home" | "browse" | "profile" | "swaps";
 
 export default function App() {
@@ -39,7 +46,7 @@ export default function App() {
           </>
         )}
       </nav>
-      {shown === "home" && <Home />}
+      {shown === "home" && user && <HomePartners />}
       {shown === "browse" && <BrowsePage />}
       {shown === "profile" && <ProfilePage />}
       {shown === "swaps" && <SwapsPage />}
@@ -47,20 +54,51 @@ export default function App() {
   );
 }
 
-function Home() {
-  // Checks that the frontend can reach the backend. Replace with real pages later.
-  const { data, error, isLoading } = useSWR<Health>("/health", fetcher);
+/** "My swap partners" on Home: everyone I share an accepted swap with. */
+function HomePartners() {
+  const { data, error, isLoading } = useSWR<Partner[]>(PARTNERS_KEY, fetcher);
+  // The partner whose profile is open, shown in place of the list.
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  if (openId) {
+    return <UserPage id={openId} onBack={() => setOpenId(null)} />;
+  }
 
   return (
-    <>
-      <h1>Skill Swap</h1>
-      <p>Teach what you know. Learn what you love.</p>
-
-      <p className="status">
-        {isLoading && "Checking the server…"}
-        {error && `❌ ${getErrorMessage(error)}`}
-        {data && `✅ Backend says: ${data.status}`}
-      </p>
-    </>
+    <section className="partners" aria-label="My swap partners">
+      <h2>My swap partners</h2>
+      {isLoading && <p>Loading partners…</p>}
+      {error && <p role="alert">❌ {getErrorMessage(error)}</p>}
+      {data?.length === 0 && (
+        <p>No swap partners yet. Accept or send a request to get started.</p>
+      )}
+      {data && data.length > 0 && (
+        <ul className="user-cards">
+          {data.map((partner) => (
+            <li key={partner.id} className="user-card">
+              <h3>{partner.name}</h3>
+              {partner.location && (
+                <p className="user-location">{partner.location}</p>
+              )}
+              <ul className="partner-swaps">
+                {partner.swaps.map((swap) => (
+                  <li key={swap.id}>
+                    {partner.name} teaches you <strong>{swap.theyTeach}</strong>
+                    , you teach <strong>{swap.iTeach}</strong>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                aria-label={`View ${partner.name}'s profile`}
+                onClick={() => setOpenId(partner.id)}
+              >
+                View profile
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

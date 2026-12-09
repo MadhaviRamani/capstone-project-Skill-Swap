@@ -136,6 +136,15 @@ body {
   inset: 0;
 }
 
+.partners {
+  margin-top: 2rem;
+}
+
+.partner-swaps {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
 .user-bio {
   white-space: pre-line;
 }
