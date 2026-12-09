@@ -94,3 +94,72 @@ swapsRouter.post("/", async (request, response) => {
   });
   response.status(201).json(swap);
 });
+
+type SwapDoc = InstanceType<typeof Swap>;
+
+/** A swap for the lists: the swap plus both names and whether I sent or received it. */
+async function withNames(swaps: SwapDoc[], myProfileId: string) {
+  const ids = swaps.flatMap((swap) => [swap.from, swap.to]);
+  const profiles = await Profile.find({ _id: { $in: ids } }, { name: 1 });
+  const names = new Map(
+    profiles.map((profile) => [String(profile._id), profile.name])
+  );
+  const nameOf = (id: unknown) => names.get(String(id)) ?? "Unknown user";
+  return swaps.map((swap) => ({
+    ...(swap.toJSON() as Record<string, unknown>),
+    fromName: nameOf(swap.from),
+    toName: nameOf(swap.to),
+    direction: String(swap.from) === myProfileId ? "sent" : "received",
+  }));
+}
+
+/** GET /api/swaps: all swaps I sent or received, newest first. */
+swapsRouter.get("/", async (_request, response) => {
+  const user = response.locals.user as SessionUser;
+  const me = await Profile.findOne({ userId: user.id });
+  if (!me) {
+    response.json([]);
+    return;
+  }
+  const swaps = await Swap.find(
+    { $or: [{ from: me._id }, { to: me._id }] },
+    null,
+    { sort: { createdAt: -1 } }
+  );
+  response.json(await withNames(swaps, String(me._id)));
+});
+
+const ANSWERS = ["accepted", "declined"];
+
+/** PUT /api/swaps/:id: the receiver accepts or declines a pending request. */
+swapsRouter.put("/:id", async (request, response) => {
+  const user = response.locals.user as SessionUser;
+  const { status } = (request.body ?? {}) as Record<string, unknown>;
+  if (typeof status !== "string" || !ANSWERS.includes(status)) {
+    response.status(400).json({ error: "Status must be accepted or declined" });
+    return;
+  }
+
+  // An id that is not an ObjectId throws a CastError: 404 in the error handler.
+  const swap = await Swap.findById(request.params.id);
+  if (!swap) {
+    response.status(404).json({ error: "Swap not found" });
+    return;
+  }
+  const me = await Profile.findOne({ userId: user.id });
+  if (!me || String(swap.to) !== String(me._id)) {
+    response
+      .status(403)
+      .json({ error: "Only the receiver can answer this request" });
+    return;
+  }
+  if (swap.status !== "pending") {
+    response.status(409).json({ error: "This request was already answered" });
+    return;
+  }
+
+  swap.set("status", status);
+  await swap.save();
+  const [answered] = await withNames([swap], String(me._id));
+  response.json(answered);
+});

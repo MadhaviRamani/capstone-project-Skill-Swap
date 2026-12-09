@@ -35,6 +35,7 @@ function stubApi(user: object | null) {
         offered: [],
         wanted: [],
       }),
+    "/api/swaps": () => Response.json([]),
     "/api/users": () =>
       Response.json([
         {
@@ -99,4 +100,16 @@ test("anyone can open Browse and see the users", async () => {
     screen.getByRole("heading", { name: "Browse skills" })
   ).toBeInTheDocument();
   expect(await screen.findByText("Bob")).toBeInTheDocument();
+});
+
+test("a logged-in user can open My swaps", async () => {
+  stubApi({ id: "u1", name: "Ada", email: "ada@example.com", image: null });
+  renderApp();
+
+  fireEvent.click(await screen.findByRole("button", { name: "My swaps" }));
+
+  expect(screen.getByRole("heading", { name: "My swaps" })).toBeInTheDocument();
+  expect(
+    await screen.findByText("No requests received yet.")
+  ).toBeInTheDocument();
 });

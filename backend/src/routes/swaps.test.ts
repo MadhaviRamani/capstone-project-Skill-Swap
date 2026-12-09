@@ -222,3 +222,231 @@ describe("POST /api/swaps", () => {
     });
   });
 });
+
+/** A swap document as mongoose would return it (built without a database). */
+function swapDoc(fields: {
+  from: InstanceType<typeof Profile>;
+  to: InstanceType<typeof Profile>;
+  status?: string;
+}) {
+  return new Swap({
+    from: fields.from._id,
+    to: fields.to._id,
+    offeredSkill: "Spanish",
+    wantedSkill: "Guitar",
+    message: "Hola!",
+    status: fields.status ?? "pending",
+  });
+}
+
+/** Profile.findOne finds `sender` (me), Profile.find finds the profiles for the names. */
+function mockMeAndNames(myProfile: InstanceType<typeof Profile> | null = me) {
+  vi.spyOn(Profile, "findOne").mockResolvedValue(myProfile);
+  return vi.spyOn(Profile, "find").mockResolvedValue([me, bob] as never);
+}
+
+describe("GET /api/swaps", () => {
+  test("answers 401 without a session", async () => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+
+    const response = await request(app).get("/api/swaps");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: "Not logged in" });
+  });
+
+  describe("logged in", () => {
+    beforeEach(logIn);
+
+    test("lists the swaps I sent and received with names and direction", async () => {
+      const received = swapDoc({ from: bob, to: me });
+      const sent = swapDoc({ from: me, to: bob, status: "accepted" });
+      mockMeAndNames();
+      const find = vi
+        .spyOn(Swap, "find")
+        .mockResolvedValue([received, sent] as never);
+
+      const response = await request(app).get("/api/swaps");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([
+        {
+          id: String(received._id),
+          from: String(bob._id),
+          to: String(me._id),
+          offeredSkill: "Spanish",
+          wantedSkill: "Guitar",
+          message: "Hola!",
+          status: "pending",
+          createdAt: expect.any(String),
+          fromName: "Bob",
+          toName: "Ada",
+          direction: "received",
+        },
+        expect.objectContaining({
+          id: String(sent._id),
+          status: "accepted",
+          fromName: "Ada",
+          toName: "Bob",
+          direction: "sent",
+        }),
+      ]);
+      expect(find).toHaveBeenCalledWith(
+        { $or: [{ from: me._id }, { to: me._id }] },
+        null,
+        { sort: { createdAt: -1 } }
+      );
+    });
+
+    test("names a deleted profile 'Unknown user'", async () => {
+      vi.spyOn(Profile, "findOne").mockResolvedValue(me);
+      vi.spyOn(Profile, "find").mockResolvedValue([me] as never);
+      vi.spyOn(Swap, "find").mockResolvedValue([
+        swapDoc({ from: bob, to: me }),
+      ] as never);
+
+      const response = await request(app).get("/api/swaps");
+
+      expect(response.body[0]).toMatchObject({
+        fromName: "Unknown user",
+        toName: "Ada",
+      });
+    });
+
+    test("answers an empty list when I have no profile yet", async () => {
+      vi.spyOn(Profile, "findOne").mockResolvedValue(null);
+      const find = vi.spyOn(Swap, "find");
+
+      const response = await request(app).get("/api/swaps");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([]);
+      expect(find).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe("PUT /api/swaps/:id", () => {
+  test("answers 401 without a session", async () => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+
+    const response = await request(app)
+      .put("/api/swaps/000000000000000000000000")
+      .send({ status: "accepted" });
+
+    expect(response.status).toBe(401);
+  });
+
+  describe("logged in", () => {
+    beforeEach(logIn);
+
+    test.each(["accepted", "declined"])(
+      "the receiver sets the status to %s and gets 200",
+      async (status) => {
+        const swap = swapDoc({ from: bob, to: me });
+        vi.spyOn(Swap, "findById").mockResolvedValue(swap);
+        const save = vi.spyOn(swap, "save").mockResolvedValue(swap);
+        mockMeAndNames();
+
+        const response = await request(app)
+          .put(`/api/swaps/${String(swap._id)}`)
+          .send({ status });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+          id: String(swap._id),
+          status,
+          fromName: "Bob",
+          direction: "received",
+        });
+        expect(save).toHaveBeenCalled();
+      }
+    );
+
+    test.each([
+      [{}],
+      [{ status: "pending" }],
+      [{ status: "maybe" }],
+      [{ status: 1 }],
+    ])("answers 400 for %j", async (body) => {
+      const findById = vi.spyOn(Swap, "findById");
+
+      const response = await request(app)
+        .put("/api/swaps/000000000000000000000000")
+        .send(body);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: "Status must be accepted or declined",
+      });
+      expect(findById).not.toHaveBeenCalled();
+    });
+
+    test("answers 404 for an unknown swap", async () => {
+      vi.spyOn(Swap, "findById").mockResolvedValue(null);
+
+      const response = await request(app)
+        .put("/api/swaps/000000000000000000000000")
+        .send({ status: "accepted" });
+
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: "Swap not found" });
+    });
+
+    test("answers 404 for an id that is not an ObjectId", async () => {
+      const response = await request(app)
+        .put("/api/swaps/abc")
+        .send({ status: "accepted" });
+
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: "Not found" });
+    });
+
+    test("answers 403 for the sender", async () => {
+      const swap = swapDoc({ from: me, to: bob });
+      vi.spyOn(Swap, "findById").mockResolvedValue(swap);
+      const save = vi.spyOn(swap, "save");
+      mockMeAndNames();
+
+      const response = await request(app)
+        .put(`/api/swaps/${String(swap._id)}`)
+        .send({ status: "accepted" });
+
+      expect(response.status).toBe(403);
+      expect(response.body).toEqual({
+        error: "Only the receiver can answer this request",
+      });
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    test("answers 403 when I have no profile", async () => {
+      vi.spyOn(Swap, "findById").mockResolvedValue(
+        swapDoc({ from: bob, to: me })
+      );
+      mockMeAndNames(null);
+
+      const response = await request(app)
+        .put("/api/swaps/000000000000000000000000")
+        .send({ status: "declined" });
+
+      expect(response.status).toBe(403);
+    });
+
+    test("answers 409 when the request was already answered", async () => {
+      const swap = swapDoc({ from: bob, to: me, status: "declined" });
+      vi.spyOn(Swap, "findById").mockResolvedValue(swap);
+      const save = vi.spyOn(swap, "save");
+      mockMeAndNames();
+
+      const response = await request(app)
+        .put(`/api/swaps/${String(swap._id)}`)
+        .send({ status: "accepted" });
+
+      expect(response.status).toBe(409);
+      expect(response.body).toEqual({
+        error: "This request was already answered",
+      });
+      expect(save).not.toHaveBeenCalled();
+    });
+  });
+});
