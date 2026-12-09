@@ -25,6 +25,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 14  | Active / not active                          | Nice     | 🎫 Issue created | [#33](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/33) |
 | 15  | My swap partners on Home                     | Nice     | 🎫 Issue created | [#35](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/35) |
 | 16  | Chat with a swap partner                     | Nice     | 🎫 Issue created | [#36](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/36) |
+| 17  | Progress per swap                            | Nice     | 🎫 Issue created | [#38](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/38) |
 
 The story number is not the GitHub issue number: the **Issue** column links each story to its issue. Use the issue number with `/solve-issue`.
 
@@ -304,6 +305,25 @@ The full text with all acceptance criteria is in the GitHub issues.
 **Hint:** load new messages every 5 seconds with SWR's `refreshInterval`. No live connection, no new dependencies.
 
 **Depends on:** #15
+
+---
+
+## 17: Progress per swap
+
+**As a** user with an accepted swap
+**I want to** track how many sessions we have done and mark the swap as completed
+**so that** we see how far we've come.
+
+### Acceptance Criteria
+
+- [ ] **API:** a swap gets `sessionsGoal` (default 5) and `sessionsDone` (default 0). `PUT /api/swaps/:id/progress` changes them: only the two partners (403), only accepted swaps (409), goal 1–50 and done 0 up to the goal (400).
+- [ ] **API:** `POST /api/swaps/:id/complete` marks "I'm done" for me; when both partners did, the status becomes `completed`.
+- [ ] **UI:** each accepted swap in My swaps shows a progress bar "3 / 5 sessions" with "+ Session done", "−" and a way to change the goal.
+- [ ] **UI:** "Mark completed" shows "Waiting for {name} to confirm" after I click it; completed swaps show "🎉 Completed" in their own "Completed" section.
+
+**Hint:** independent of story 13: sessions are counted by hand.
+
+**Depends on:** #11
 
 ---
 
