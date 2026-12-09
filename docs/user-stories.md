@@ -22,6 +22,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 11  | See my swaps                                 | MVP      | ✅ Done          | [#14](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/14) |
 | 12  | Online or in person                          | Nice     | 🎫 Issue created | [#30](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/30) |
 | 13  | Book a session for a swap                    | Nice     | 🎫 Issue created | [#31](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/31) |
+| 14  | Active / not active                          | Nice     | 🎫 Issue created | [#33](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/33) |
 
 The story number is not the GitHub issue number: the **Issue** column links each story to its issue. Use the issue number with `/solve-issue`.
 
@@ -249,6 +250,23 @@ The full text with all acceptance criteria is in the GitHub issues.
 **Hint:** meeting links are pasted by the user. No Zoom or Google API, no new secrets or dependencies.
 
 **Depends on:** #10, #11
+
+---
+
+## 14: Active / not active
+
+**As a** user
+**I want to** see whether other people are active right now
+**so that** I know who might answer quickly.
+
+### Acceptance Criteria
+
+- [ ] **API:** `POST /api/profile/me/activity` (login needed) saves "last active now" and answers 204.
+- [ ] **API:** `GET /api/users` and `GET /api/users/:id` get `active: true/false`: true when the last activity was less than 10 minutes ago. The exact time is not shared.
+- [ ] **UI:** while logged in, the app sends the activity signal on mouse, keyboard, scroll or touch, at most once a minute, and not while the tab is hidden.
+- [ ] **UI:** user cards in Browse and the user profile show 🟢 Active or ⚪ Not active.
+
+**Depends on:** #5, #8
 
 ---
 
