@@ -18,7 +18,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 7   | Browse and search skills                     | MVP      | ✅ Done  | [#10](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/10) |
 | 8   | See another user's profile                   | MVP      | ✅ Done  | [#11](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/11) |
 | 9   | Send a swap request                          | MVP      | ✅ Done  | [#12](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/12) |
-| 10  | Accept or decline a swap request             | MVP      | 📝 Draft |                                                                               |
+| 10  | Accept or decline a swap request             | MVP      | ✅ Done  | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
 | 11  | See my swaps                                 | MVP      | 📝 Draft |                                                                               |
 
 The story number is the same as the GitHub issue number.
@@ -182,7 +182,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 10: Accept or decline a swap request
+## 10: Accept or decline a swap request ✅
 
 **As a** logged-in user
 **I want to** accept or decline requests I received
@@ -190,9 +190,9 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `PUT /api/swaps/:id` sets the status to `accepted` or `declined`.
-- [ ] **API:** only the receiver can do this (403 otherwise); an unknown id answers 404.
-- [ ] **UI:** received requests show "Accept" and "Decline" buttons.
+- [x] **API:** `PUT /api/swaps/:id` sets the status to `accepted` or `declined`.
+- [x] **API:** only the receiver can do this (403 otherwise); an unknown id answers 404.
+- [x] **UI:** received requests show "Accept" and "Decline" buttons.
 
 **Depends on:** #9
 
