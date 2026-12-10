@@ -23,7 +23,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 12  | Online or in person                          | Nice     | 🎫 Issue created | [#30](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/30) |
 | 13  | Book a session for a swap                    | Nice     | 🎫 Issue created | [#31](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/31) |
 | 14  | Active / not active                          | Nice     | 🎫 Issue created | [#33](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/33) |
-| 15  | My swap partners on Home                     | Nice     | 🎫 Issue created | [#35](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/35) |
+| 15  | My swap partners on Home                     | Nice     | ✅ Done          | [#35](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/35) |
 | 16  | Chat with a swap partner                     | Nice     | 🎫 Issue created | [#36](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/36) |
 | 17  | Progress per swap                            | Nice     | 🎫 Issue created | [#38](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/38) |
 | 18  | Friend and best friend                       | Nice     | 🎫 Issue created | [#40](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/40) |
@@ -274,7 +274,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 15: My swap partners on Home
+## 15: My swap partners on Home ✅
 
 **As a** logged-in user
 **I want to** see the people I have an accepted swap with on my Home page
@@ -282,9 +282,9 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `GET /api/partners` (login needed) lists everyone I share at least one accepted swap with (sent or received): `id`, `name`, `location` and the skills we swap. Each person appears once.
-- [ ] **UI:** logged in, Home shows "My swap partners" as cards with "View profile" and "Chat".
-- [ ] **UI:** with no partners Home says "No swap partners yet. Accept or send a request to get started."; logged out, Home stays as it is.
+- [x] **API:** `GET /api/partners` (login needed) lists everyone I share at least one accepted swap with (sent or received): `id`, `name`, `location` and the skills we swap. Each person appears once.
+- [x] **UI:** logged in, Home shows "My swap partners" as cards with "View profile" ("Chat" comes with story 16).
+- [x] **UI:** with no partners Home says "No swap partners yet. Accept or send a request to get started."; logged out, Home shows no partners.
 
 **Depends on:** #10, #11
 
