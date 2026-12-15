@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { SWRConfig } from "swr";
 import { expect, test, vi } from "vitest";
 
@@ -11,6 +17,7 @@ const bob = {
   location: "Berlin",
   offered: ["Guitar", "Chess"],
   wanted: ["Spanish"],
+  meetingMode: "in-person",
 };
 const cleo = {
   id: "p3",
@@ -19,6 +26,7 @@ const cleo = {
   location: "",
   offered: [],
   wanted: [],
+  meetingMode: "both",
 };
 
 /** Answers fetch by URL; unknown URLs answer 404. */
@@ -59,6 +67,13 @@ test("shows a card for every user with name, location and skills", async () => {
   expect(cards[0]).toHaveTextContent("Offers: Guitar, Chess");
   expect(cards[0]).toHaveTextContent("Wants: Spanish");
   expect(cards[1]).toHaveTextContent("Offers: —");
+  expect(within(cards[0]).getByLabelText("Meets")).toHaveTextContent(
+    "🤝 In person"
+  );
+  expect(within(cards[0]).queryByText("💻 Online")).toBeNull();
+  expect(within(cards[1]).getByLabelText("Meets")).toHaveTextContent(
+    "💻 Online🤝 In person"
+  );
   expect(screen.queryByText("Loading users…")).toBeNull();
 });
 
@@ -95,6 +110,56 @@ test("shows 'no results' for a search without matches", async () => {
   ).toBeInTheDocument();
   expect(screen.queryByRole("list")).toBeNull();
 });
+
+test("filters by how users meet only when the form is sent", async () => {
+  const fetchMock = stubFetch({
+    "/api/users": () => Response.json([bob, cleo]),
+    "/api/users?mode=online": () => Response.json([cleo]),
+  });
+  renderPage();
+  await screen.findByText("Bob");
+
+  fireEvent.change(screen.getByLabelText("Meet"), {
+    target: { value: "online" },
+  });
+  expect(screen.getByText("Bob")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+  await waitFor(() => expect(screen.queryByText("Bob")).toBeNull());
+  expect(screen.getByText("Cleo")).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledWith(
+    "/api/users?mode=online",
+    expect.anything()
+  );
+});
+
+test.each([
+  ["Guitar", "in-person", 'No one offers "Guitar" in person yet.'],
+  ["", "in-person", "No one meets in person yet."],
+  ["", "online", "No one meets online yet."],
+])(
+  "says so when skill %j and mode %j find no one",
+  async (skill, mode, message) => {
+    stubFetch({
+      "/api/users": () => Response.json([bob]),
+      [`/api/users?${new URLSearchParams(
+        Object.entries({ skill, mode }).filter(([, value]) => value !== "")
+      ).toString()}`]: () => Response.json([]),
+    });
+    renderPage();
+    await screen.findByText("Bob");
+
+    fireEvent.change(screen.getByLabelText("Skill"), {
+      target: { value: skill },
+    });
+    fireEvent.change(screen.getByLabelText("Meet"), {
+      target: { value: mode },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+  }
+);
 
 test("shows 'No users found.' when nobody is there yet", async () => {
   stubFetch({ "/api/users": () => Response.json([]) });

@@ -11,6 +11,7 @@ const profile = {
   location: "London",
   offered: ["Math"],
   wanted: [],
+  meetingMode: "both",
 };
 
 type Handler = (init?: RequestInit) => Response;
@@ -81,8 +82,46 @@ test("saves the changed fields and shows Saved", async () => {
     name: "Ada Lovelace",
     bio: "I teach math and chess",
     location: "Berlin",
+    meetingMode: "both",
   });
   expect(screen.getByLabelText("Location")).toHaveValue("Berlin");
+});
+
+test("shows my meeting mode and saves a new one", async () => {
+  const fetchMock = stubFetch({
+    "GET /api/profile/me": () => Response.json(profile),
+    "PUT /api/profile/me": (init) =>
+      Response.json({ ...profile, ...JSON.parse(init?.body as string) }),
+  });
+  renderPage();
+
+  const modes = await screen.findByRole("group", { name: "How I swap" });
+  expect(within(modes).getByLabelText("Both")).toBeChecked();
+  fireEvent.click(within(modes).getByLabelText("Online"));
+  expect(within(modes).getByLabelText("Online")).toBeChecked();
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(await screen.findByRole("status")).toHaveTextContent("Saved");
+  const put = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT");
+  expect(JSON.parse(put?.[1]?.body as string)).toMatchObject({
+    meetingMode: "online",
+  });
+  expect(within(modes).getByLabelText("Online")).toBeChecked();
+});
+
+test("hides Saved again when the meeting mode changes", async () => {
+  stubFetch({
+    "GET /api/profile/me": () => Response.json(profile),
+    "PUT /api/profile/me": () => Response.json(profile),
+  });
+  renderPage();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Save" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("Saved");
+
+  fireEvent.click(screen.getByLabelText("In person"));
+
+  expect(screen.queryByRole("status")).toBeNull();
 });
 
 test("shows the API's error when saving fails", async () => {

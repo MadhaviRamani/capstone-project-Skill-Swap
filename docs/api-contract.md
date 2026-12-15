@@ -30,14 +30,15 @@ The session lives in an httpOnly cookie that Better Auth sets. The browser sends
 
 All profile routes need a login: without a session they answer 401 `{ "error": "Not logged in" }`.
 
-| Method and path       | Body                                                 | Success                                                        | Errors               |
-| --------------------- | ---------------------------------------------------- | -------------------------------------------------------------- | -------------------- |
-| `GET /api/profile/me` |                                                      | 200 `{ "id", "name", "bio", "location", "offered", "wanted" }` | 401                  |
-| `PUT /api/profile/me` | `{ "name": "...", "bio": "...", "location": "..." }` | 200 the saved profile (same shape as GET)                      | 400 (see below), 401 |
+| Method and path       | Body                                                                          | Success                                                                       | Errors               |
+| --------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------- |
+| `GET /api/profile/me` |                                                                               | 200 `{ "id", "name", "bio", "location", "offered", "wanted", "meetingMode" }` | 401                  |
+| `PUT /api/profile/me` | `{ "name": "...", "bio": "...", "location": "...", "meetingMode": "online" }` | 200 the saved profile (same shape as GET)                                     | 400 (see below), 401 |
 
 - `GET` creates the profile the first time, with the login name (GitHub) as `name` (`"New user"` if that is empty), and `bio` and `location` as `""`.
-- `PUT` replaces all three fields. Text is trimmed. `bio` and `location` are optional and default to `""`.
-- 400 errors: `"Name is required"` (missing, not text or empty), `"Bio and location must be text"`, `"Name must be at most 100 characters"`, `"Bio must be at most 500 characters"`, `"Location must be at most 100 characters"`.
+- `PUT` replaces name, bio and location. Text is trimmed. `bio` and `location` are optional and default to `""`.
+- `meetingMode` says how I can swap: `"online"`, `"in-person"` or `"both"` (default `"both"`, also for profiles saved before the field existed). It is optional in `PUT`: without it, the saved value stays.
+- 400 errors: `"Name is required"` (missing, not text or empty), `"Bio and location must be text"`, `"Name must be at most 100 characters"`, `"Bio must be at most 500 characters"`, `"Location must be at most 100 characters"`, `"Meeting mode must be online, in-person or both"`.
 - `offered` and `wanted` are lists of skill names (text), `[]` for a new profile. `PUT` does not change them.
 
 ### Skills
@@ -58,15 +59,17 @@ All profile routes need a login: without a session they answer 401 `{ "error": "
 
 Public: no login needed.
 
-| Method and path                | Body | Success                                                          | Errors                                  |
-| ------------------------------ | ---- | ---------------------------------------------------------------- | --------------------------------------- |
-| `GET /api/users`               |      | 200 `[{ "id", "name", "bio", "location", "offered", "wanted" }]` |                                         |
-| `GET /api/users?skill=<skill>` |      | 200 only the users who offer that skill (same shape)             | 400 `{ "error": "Skill must be text" }` |
-| `GET /api/users/:id`           |      | 200 one user (same shape)                                        | 404 `{ "error": "User not found" }`     |
+| Method and path                | Body | Success                                                                         | Errors                                                |
+| ------------------------------ | ---- | ------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `GET /api/users`               |      | 200 `[{ "id", "name", "bio", "location", "offered", "wanted", "meetingMode" }]` |                                                       |
+| `GET /api/users?skill=<skill>` |      | 200 only the users who offer that skill (same shape)                            | 400 `{ "error": "Skill must be text" }`               |
+| `GET /api/users?mode=<mode>`   |      | 200 only the users who can meet that way (same shape)                           | 400 `{ "error": "Mode must be online or in-person" }` |
+| `GET /api/users/:id`           |      | 200 one user (same shape)                                                       | 404 `{ "error": "User not found" }`                   |
 
 - Sorted by name. Each user has the same shape as `GET /api/profile/me`; `id` is the profile id.
 - `skill` is trimmed and must match a whole skill in `offered`, without case: `guitar` finds `"Guitar"`, not `"Guitarist"`. An empty `skill` lists everyone.
 - 400 when `skill` is given more than once (`?skill=a&skill=b`).
+- `mode` is `online` or `in-person`; users with `"both"` count for either. An empty `mode` lists everyone. Anything else, or `mode` given more than once, gives 400. `skill` and `mode` can be combined.
 - With a session, my own profile is not in the list.
 - `GET /api/users/:id`: `:id` is the `id` from the list. An unknown id gives 404 `"User not found"`; an id that is not a valid ObjectId gives 404 `"Not found"`.
 

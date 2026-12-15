@@ -20,6 +20,7 @@ const bob = new Profile({
   name: "Bob",
   offered: ["Guitar", "Chess"],
   wanted: [],
+  meetingMode: "online",
 });
 
 const QUERY_OPTIONS = {
@@ -54,6 +55,7 @@ describe("without a session", () => {
         location: "London",
         offered: ["Math"],
         wanted: ["Guitar"],
+        meetingMode: "both",
       },
       {
         id: String(bob._id),
@@ -62,6 +64,7 @@ describe("without a session", () => {
         location: "",
         offered: ["Guitar", "Chess"],
         wanted: [],
+        meetingMode: "online",
       },
     ]);
     expect(find).toHaveBeenCalledWith({}, null, QUERY_OPTIONS);
@@ -98,6 +101,60 @@ describe("without a session", () => {
 
     expect(find).toHaveBeenCalledWith({}, null, QUERY_OPTIONS);
   });
+
+  test.each(["online", "in-person"])(
+    "?mode=%s keeps users who meet that way or both (also old profiles without a mode)",
+    async (mode) => {
+      const find = mockFind([bob]);
+
+      const response = await request(app).get(`/api/users?mode=${mode}`);
+
+      expect(response.status).toBe(200);
+      expect(find).toHaveBeenCalledWith(
+        { meetingMode: { $in: [mode, "both", null] } },
+        null,
+        QUERY_OPTIONS
+      );
+    }
+  );
+
+  test("?mode= works together with ?skill=", async () => {
+    const find = mockFind([bob]);
+
+    await request(app).get("/api/users?skill=guitar&mode=online");
+
+    expect(find).toHaveBeenCalledWith(
+      {
+        offered: "guitar",
+        meetingMode: { $in: ["online", "both", null] },
+      },
+      null,
+      QUERY_OPTIONS
+    );
+  });
+
+  test("an empty ?mode= lists everyone", async () => {
+    const find = mockFind([ada, bob]);
+
+    await request(app).get("/api/users?mode=");
+
+    expect(find).toHaveBeenCalledWith({}, null, QUERY_OPTIONS);
+  });
+
+  test.each(["zoom", "both", "online&mode=in-person"])(
+    "answers 400 for ?mode=%s",
+    async (mode) => {
+      const find = vi.spyOn(Profile, "find");
+
+      const response = await request(app).get(`/api/users?mode=${mode}`);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: "Mode must be online or in-person",
+      });
+      expect(find).not.toHaveBeenCalled();
+    }
+  );
 
   test("answers 400 when skill is given twice", async () => {
     const find = vi.spyOn(Profile, "find");
@@ -146,6 +203,7 @@ describe("GET /api/users/:id", () => {
       location: "",
       offered: ["Guitar", "Chess"],
       wanted: [],
+      meetingMode: "online",
     });
     expect(findById).toHaveBeenCalledWith(String(bob._id));
   });

@@ -5,6 +5,7 @@ import {
   addSkill,
   fetcher,
   getErrorMessage,
+  type MeetingMode,
   PROFILE_KEY,
   removeSkill,
   saveProfile,
@@ -64,6 +65,13 @@ export default function ProfilePage() {
   );
 }
 
+/** The choices for "How I swap", in the order they are shown. */
+const MODE_OPTIONS: [MeetingMode, string][] = [
+  ["online", "Online"],
+  ["in-person", "In person"],
+  ["both", "Both"],
+];
+
 type ProfileFormProps = {
   profile: Profile;
   onSave: (input: ProfileInput) => Promise<void>;
@@ -80,11 +88,20 @@ function ProfileForm({ profile, onSave }: Readonly<ProfileFormProps>) {
     name: profile.name,
     bio: profile.bio,
     location: profile.location,
+    meetingMode: profile.meetingMode,
   });
   const [save, setSave] = useState<SaveState>({ status: "idle" });
 
-  function change(field: keyof ProfileInput, value: string) {
+  function change(
+    field: Exclude<keyof ProfileInput, "meetingMode">,
+    value: string
+  ) {
     setInput((current) => ({ ...current, [field]: value }));
+    setSave({ status: "idle" });
+  }
+
+  function changeMode(meetingMode: MeetingMode) {
+    setInput((current) => ({ ...current, meetingMode }));
     setSave({ status: "idle" });
   }
 
@@ -127,6 +144,21 @@ function ProfileForm({ profile, onSave }: Readonly<ProfileFormProps>) {
           maxLength={100}
         />
       </label>
+      <fieldset className="meeting-mode">
+        <legend>How I swap</legend>
+        {MODE_OPTIONS.map(([mode, label]) => (
+          <label key={mode}>
+            <input
+              type="radio"
+              name="meetingMode"
+              value={mode}
+              checked={input.meetingMode === mode}
+              onChange={() => changeMode(mode)}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
       <button type="submit" disabled={save.status === "saving"}>
         {save.status === "saving" ? "Saving…" : "Save"}
       </button>

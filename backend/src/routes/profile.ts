@@ -4,6 +4,8 @@ import { requireAuth, type SessionUser } from "../middleware/requireAuth";
 import {
   BIO_MAX,
   LOCATION_MAX,
+  MEETING_MODES,
+  type MeetingMode,
   NAME_MAX,
   Profile,
   SKILL_LISTS,
@@ -16,7 +18,16 @@ export const profileRouter = Router();
 // Every profile route needs a login.
 profileRouter.use(requireAuth);
 
-type ProfileInput = { name: string; bio: string; location: string };
+type ProfileInput = {
+  name: string;
+  bio: string;
+  location: string;
+  meetingMode?: MeetingMode;
+};
+
+function isMeetingMode(value: unknown): value is MeetingMode {
+  return (MEETING_MODES as readonly unknown[]).includes(value);
+}
 
 /** Checks the body of PUT /api/profile/me. Returns the clean fields or an error message. */
 function parseProfile(body: unknown): ProfileInput | { error: string } {
@@ -24,6 +35,7 @@ function parseProfile(body: unknown): ProfileInput | { error: string } {
     name,
     bio = "",
     location = "",
+    meetingMode,
   } = (body ?? {}) as Record<string, unknown>;
   if (typeof name !== "string" || name.trim() === "") {
     return { error: "Name is required" };
@@ -31,11 +43,18 @@ function parseProfile(body: unknown): ProfileInput | { error: string } {
   if (typeof bio !== "string" || typeof location !== "string") {
     return { error: "Bio and location must be text" };
   }
-  const input = {
+  if (meetingMode !== undefined && !isMeetingMode(meetingMode)) {
+    return { error: "Meeting mode must be online, in-person or both" };
+  }
+  const input: ProfileInput = {
     name: name.trim(),
     bio: bio.trim(),
     location: location.trim(),
   };
+  // Optional: without it, the saved meeting mode stays as it is.
+  if (meetingMode !== undefined) {
+    input.meetingMode = meetingMode;
+  }
   if (input.name.length > NAME_MAX) {
     return { error: `Name must be at most ${NAME_MAX} characters` };
   }
@@ -69,7 +88,7 @@ profileRouter.get("/me", async (_request, response) => {
   response.json(profile);
 });
 
-/** PUT /api/profile/me: saves name, bio and location. */
+/** PUT /api/profile/me: saves name, bio, location and (if given) the meeting mode. */
 profileRouter.put("/me", async (request, response) => {
   const user = response.locals.user as SessionUser;
   const input = parseProfile(request.body);

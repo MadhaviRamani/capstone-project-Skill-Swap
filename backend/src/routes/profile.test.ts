@@ -16,6 +16,7 @@ function profileDoc(fields: {
   location?: string;
   offered?: string[];
   wanted?: string[];
+  meetingMode?: string;
 }) {
   return new Profile({ userId: user.id, ...fields });
 }
@@ -57,6 +58,18 @@ describe("without a session", () => {
 });
 
 describe("GET /api/profile/me", () => {
+  test("a profile saved before meetingMode existed counts as both", async () => {
+    logIn();
+    const doc = profileDoc({ name: "Ada" });
+    // As if MongoDB had no meetingMode for this profile.
+    doc.set("meetingMode", undefined);
+    mockFindOneAndUpdate(doc);
+
+    const response = await request(app).get("/api/profile/me");
+
+    expect(response.body.meetingMode).toBe("both");
+  });
+
   test("answers 200 with my profile", async () => {
     logIn();
     const doc = profileDoc({ name: "Ada", bio: "Math", location: "London" });
@@ -72,6 +85,7 @@ describe("GET /api/profile/me", () => {
       location: "London",
       offered: [],
       wanted: [],
+      meetingMode: "both",
     });
   });
 
@@ -127,6 +141,7 @@ describe("PUT /api/profile/me", () => {
       location: "London",
       offered: [],
       wanted: [],
+      meetingMode: "both",
     });
     expect(update).toHaveBeenCalledWith(
       { userId: "user-1" },
@@ -148,7 +163,53 @@ describe("PUT /api/profile/me", () => {
     );
   });
 
+  test("saves the meeting mode when it is given", async () => {
+    logIn();
+    const update = mockFindOneAndUpdate(
+      profileDoc({ name: "Ada", meetingMode: "online" })
+    );
+
+    const response = await request(app)
+      .put("/api/profile/me")
+      .send({ name: "Ada", meetingMode: "online" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.meetingMode).toBe("online");
+    expect(update).toHaveBeenCalledWith(
+      { userId: "user-1" },
+      { name: "Ada", bio: "", location: "", meetingMode: "online" },
+      expect.anything()
+    );
+  });
+
+  test("keeps the saved meeting mode when it is not given", async () => {
+    logIn();
+    const update = mockFindOneAndUpdate(
+      profileDoc({ name: "Ada", meetingMode: "in-person" })
+    );
+
+    const response = await request(app)
+      .put("/api/profile/me")
+      .send({ name: "Ada" });
+
+    expect(response.body.meetingMode).toBe("in-person");
+    const [, fields] = update.mock.calls[0];
+    expect(fields).not.toHaveProperty("meetingMode");
+  });
+
   test.each([
+    [
+      { name: "Ada", meetingMode: "zoom" },
+      "Meeting mode must be online, in-person or both",
+    ],
+    [
+      { name: "Ada", meetingMode: null },
+      "Meeting mode must be online, in-person or both",
+    ],
+    [
+      { name: "Ada", meetingMode: "" },
+      "Meeting mode must be online, in-person or both",
+    ],
     [{ name: "" }, "Name is required"],
     [{ name: "   " }, "Name is required"],
     [{}, "Name is required"],

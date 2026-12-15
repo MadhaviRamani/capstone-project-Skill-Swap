@@ -112,6 +112,9 @@ export async function logOut(): Promise<void> {
   await postJson("/auth/sign-out", {});
 }
 
+/** How someone can swap: online (video call), in person, or both. */
+export type MeetingMode = "online" | "in-person" | "both";
+
 /** My profile, from GET /api/profile/me. */
 export type Profile = {
   id: string;
@@ -122,10 +125,14 @@ export type Profile = {
   offered: string[];
   /** Skills I want to learn. */
   wanted: string[];
+  meetingMode: MeetingMode;
 };
 
 /** The fields PUT /api/profile/me saves. */
-export type ProfileInput = Pick<Profile, "name" | "bio" | "location">;
+export type ProfileInput = Pick<
+  Profile,
+  "name" | "bio" | "location" | "meetingMode"
+>;
 
 /** SWR key for my profile. */
 export const PROFILE_KEY = "/profile/me";
@@ -163,12 +170,24 @@ export async function removeSkill(
   return response.json() as Promise<Profile>;
 }
 
-/** SWR key for the user list (GET /api/users, a list of `Profile`): all users, or only those who offer `skill`. */
-export function usersKey(skill: string): string {
+/** What Browse can filter by: everyone (""), or who can meet online or in person. */
+export type ModeFilter = "" | Exclude<MeetingMode, "both">;
+
+/**
+ * SWR key for the user list (GET /api/users, a list of `Profile`): all users, or only those who
+ * offer `skill` and/or can meet the `mode` way.
+ */
+export function usersKey(skill: string, mode: ModeFilter = ""): string {
+  const params = new URLSearchParams();
   const search = skill.trim();
-  return search === ""
-    ? "/users"
-    : `/users?${new URLSearchParams({ skill: search }).toString()}`;
+  if (search !== "") {
+    params.set("skill", search);
+  }
+  if (mode !== "") {
+    params.set("mode", mode);
+  }
+  const query = params.toString();
+  return query === "" ? "/users" : `/users?${query}`;
 }
 
 /** SWR key for one user's profile (GET /api/users/:id, a `Profile`). */
