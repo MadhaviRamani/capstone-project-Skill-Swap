@@ -11,6 +11,7 @@ const bob = {
   location: "Berlin",
   offered: ["Guitar", "Chess"],
   wanted: [],
+  meetingMode: "online",
 };
 
 function stubFetch(response: () => Response) {
@@ -38,6 +39,8 @@ test("shows the user's name, location, bio and skills", async () => {
   ).toBeInTheDocument();
   expect(screen.getByText("Berlin")).toBeInTheDocument();
   expect(screen.getByText("I play in a band.")).toBeInTheDocument();
+  expect(screen.getByLabelText("Meets")).toHaveTextContent("💻 Online");
+  expect(screen.queryByText("🤝 In person")).toBeNull();
   const offered = screen.getByRole("region", { name: "Skills they offer" });
   expect(within(offered).getAllByRole("listitem")).toHaveLength(2);
   expect(within(offered).getByText("Guitar")).toBeInTheDocument();
@@ -77,6 +80,7 @@ const ada = {
   location: "",
   offered: ["Guitar"],
   wanted: [],
+  meetingMode: "both",
 };
 
 /** Answers fetch by method and path; `me` is the logged-in user or null. */

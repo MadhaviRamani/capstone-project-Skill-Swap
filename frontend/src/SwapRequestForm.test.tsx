@@ -1,15 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
+import type { Profile } from "./api";
 import SwapRequestForm from "./SwapRequestForm";
 
-const bob = {
+const bob: Profile = {
   id: "p2",
   name: "Bob",
   bio: "",
   location: "",
   offered: ["Spanish", "Chess"],
   wanted: [],
+  meetingMode: "both",
 };
 
 function renderForm(

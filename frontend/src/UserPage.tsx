@@ -10,6 +10,7 @@ import {
   type Profile,
   type User,
 } from "./api";
+import MeetingModeBadges from "./MeetingModeBadges";
 import SwapRequestForm from "./SwapRequestForm";
 
 type UserPageProps = {
@@ -39,6 +40,7 @@ export default function UserPage({ id, onBack }: Readonly<UserPageProps>) {
         <>
           <h2>{data.name}</h2>
           {data.location && <p className="user-location">{data.location}</p>}
+          <MeetingModeBadges mode={data.meetingMode} />
           <p className="user-bio">{data.bio || "No bio yet."}</p>
           <SkillSection title="Skills they offer" skills={data.offered} />
           <SkillSection title="Skills they want" skills={data.wanted} />

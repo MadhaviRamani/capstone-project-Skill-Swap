@@ -214,3 +214,35 @@ body {
   border-radius: 0.5rem;
   background: #ffffff;
 }
+
+.meeting-modes {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  background: #eef2ff;
+  font-size: 0.85rem;
+}
+
+.meeting-mode {
+  display: flex;
+  gap: 1rem;
+  border: none;
+  padding: 0;
+}
+
+.meeting-mode legend {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.meeting-mode label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: normal;
+}
