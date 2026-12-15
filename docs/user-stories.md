@@ -20,7 +20,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 9   | Send a swap request                          | MVP      | ✅ Done          | [#12](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/12) |
 | 10  | Accept or decline a swap request             | MVP      | ✅ Done          | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
 | 11  | See my swaps                                 | MVP      | ✅ Done          | [#14](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/14) |
-| 12  | Online or in person                          | Nice     | 🎫 Issue created | [#30](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/30) |
+| 12  | Online or in person                          | Nice     | ✅ Done          | [#30](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/30) |
 | 13  | Book a session for a swap                    | Nice     | 🎫 Issue created | [#31](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/31) |
 | 14  | Active / not active                          | Nice     | 🎫 Issue created | [#33](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/33) |
 | 15  | My swap partners on Home                     | Nice     | ✅ Done          | [#35](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/35) |
@@ -221,7 +221,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 12: Online or in person
+## 12: Online or in person ✅
 
 **As a** user
 **I want to** say whether I swap online, in person or both
@@ -229,10 +229,10 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** the profile gets `meetingMode`: `online`, `in-person` or `both` (default `both`). `PUT /api/profile/me` can change it; any other value answers 400.
-- [ ] **API:** `GET /api/users?mode=online` (or `in-person`) only lists users who can meet that way (`both` counts for either).
-- [ ] **UI:** "My profile" has a choice "Online / In person / Both".
-- [ ] **UI:** user cards and profiles show 💻 Online and/or 🤝 In person; Browse has a filter for it.
+- [x] **API:** the profile gets `meetingMode`: `online`, `in-person` or `both` (default `both`). `PUT /api/profile/me` can change it; any other value answers 400.
+- [x] **API:** `GET /api/users?mode=online` (or `in-person`) only lists users who can meet that way (`both` counts for either).
+- [x] **UI:** "My profile" has a choice "Online / In person / Both".
+- [x] **UI:** user cards and profiles show 💻 Online and/or 🤝 In person; Browse has a filter for it.
 
 **Depends on:** #5, #7
 
