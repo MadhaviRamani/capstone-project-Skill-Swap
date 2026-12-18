@@ -21,7 +21,7 @@ Every feature of Skill Swap is written as a **user story**. Each story becomes o
 | 10  | Accept or decline a swap request             | MVP      | ✅ Done          | [#13](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/13) |
 | 11  | See my swaps                                 | MVP      | ✅ Done          | [#14](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/14) |
 | 12  | Online or in person                          | Nice     | ✅ Done          | [#30](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/30) |
-| 13  | Book a session for a swap                    | Nice     | 🎫 Issue created | [#31](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/31) |
+| 13  | Book a session for a swap                    | Nice     | ✅ Done          | [#31](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/31) |
 | 14  | Active / not active                          | Nice     | 🎫 Issue created | [#33](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/33) |
 | 15  | My swap partners on Home                     | Nice     | ✅ Done          | [#35](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/35) |
 | 16  | Chat with a swap partner                     | Nice     | 🎫 Issue created | [#36](https://github.com/MadhaviRamani/capstone-project-Skill-Swap/issues/36) |
@@ -238,7 +238,7 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ---
 
-## 13: Book a session for a swap
+## 13: Book a session for a swap ✅
 
 **As a** user with an accepted swap
 **I want to** book a session with date, time and a place or video link
@@ -246,10 +246,10 @@ The full text with all acceptance criteria is in the GitHub issues.
 
 ### Acceptance Criteria
 
-- [ ] **API:** `POST /api/swaps/:id/sessions`: either person of an accepted swap proposes a session with a future date and time and a type: `online` with a meeting link (`https://`, e.g. Zoom or Google Meet) or `in-person` with a place.
-- [ ] **API:** `PUT /api/swaps/:id/sessions/:sessionId`: the other person confirms or declines a proposed session.
-- [ ] **UI:** each accepted swap in "My swaps" has "Book a session" with date and time, Online / In person, and the link or place.
-- [ ] **UI:** sessions show under their swap with their status; a confirmed online session has a "Join meeting" link.
+- [x] **API:** `POST /api/swaps/:id/sessions`: either person of an accepted swap proposes a session with a future date and time and a type: `online` with a meeting link (`https://`, e.g. Zoom or Google Meet) or `in-person` with a place.
+- [x] **API:** `PUT /api/swaps/:id/sessions/:sessionId`: the other person confirms or declines a proposed session.
+- [x] **UI:** each accepted swap in "My swaps" has "Book a session" with date and time, Online / In person, and the link or place.
+- [x] **UI:** sessions show under their swap with their status; a confirmed online session has a "Join meeting" link.
 
 **Hint:** meeting links are pasted by the user. No Zoom or Google API, no new secrets or dependencies.
 
