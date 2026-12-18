@@ -99,6 +99,22 @@ A swap request means: "I teach you `offeredSkill`, you teach me `wantedSkill`". 
 - 404 `"Swap not found"` for an unknown id; `"Not found"` for an id that is not a valid ObjectId.
 - 409 `"This request was already answered"` when the status is no longer `"pending"`.
 
+### Sessions
+
+Once a swap is accepted, either person can propose a session; the other person confirms or declines it. Sessions are part of the swap: every swap (in `POST /api/swaps`, `GET /api/swaps` and the answers below) has `"sessions"`, oldest first, `[]` when there are none.
+
+| Method and path                          | Body                                                                                                                                           | Success                                          | Errors                  |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------- |
+| `POST /api/swaps/:id/sessions`           | `{ "startsAt": "<ISO date>", "type": "online", "link": "https://..." }` or `{ "startsAt": "<ISO date>", "type": "in-person", "place": "..." }` | 201 the updated swap (same shape as in the list) | 400, 401, 403, 404, 409 |
+| `PUT /api/swaps/:id/sessions/:sessionId` | `{ "status": "confirmed" }` or `{ "status": "declined" }`                                                                                      | 200 the updated swap (same shape as in the list) | 400, 401, 403, 404, 409 |
+
+- A session looks like `{ "id", "proposedBy", "startsAt", "type", "link", "place", "status" }`. `proposedBy` is a profile id, `startsAt` an ISO date, `type` `"online"` or `"in-person"`, `status` `"proposed"` (new), `"confirmed"` or `"declined"`.
+- An online session has a `link` (an `https://` meeting link pasted from Zoom, Google Meet, …) and `place` `""`; an in-person session has a `place` and `link` `""`. The other field of the body is ignored. Text is trimmed.
+- `POST` 400 errors: `"Start must be a date and time"`, `"Start must be in the future"`, `"Type must be online or in-person"`, `"Link and place must be text"`, `"Online sessions need an https:// meeting link"`, `"Link must be at most 500 characters"`, `"In-person sessions need a place"`, `"Place must be at most 100 characters"`.
+- `POST` 403 `"Only the two people of this swap can book a session"`; 409 `"Sessions can only be booked for an accepted swap"`.
+- `PUT` 400 `"Status must be confirmed or declined"`; 403 `"Only the two people of this swap can answer a session"` and `"Only the other person can answer this session"` (for the person who proposed it); 404 `"Session not found"`; 409 `"This session was already answered"` when the status is no longer `"proposed"`.
+- Both: 404 `"Swap not found"` for an unknown swap id; `"Not found"` for a swap id that is not a valid ObjectId.
+
 ## Partners
 
 My swap partners: everyone I share at least one **accepted** swap with. Needs a login: without a session it answers 401 `{ "error": "Not logged in" }`.
