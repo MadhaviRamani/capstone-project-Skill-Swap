@@ -8,6 +8,7 @@ import {
   SWAPS_KEY,
   type SwapListItem,
 } from "./api";
+import SwapSessions from "./SwapSessions";
 
 type Answer = "accepted" | "declined";
 
@@ -27,13 +28,17 @@ export default function SwapsPage() {
     fetcher
   );
 
-  async function handleAnswer(id: string, status: Answer) {
-    const updated = await answerSwap(id, status);
+  /** Puts a swap the API answered into the list, without loading the list again. */
+  async function replaceSwap(updated: SwapListItem) {
     await mutate(
       (current) =>
         current?.map((swap) => (swap.id === updated.id ? updated : swap)),
       { revalidate: false }
     );
+  }
+
+  async function handleAnswer(id: string, status: Answer) {
+    await replaceSwap(await answerSwap(id, status));
   }
 
   const open = data?.filter((swap) => swap.status !== "accepted");
@@ -50,18 +55,21 @@ export default function SwapsPage() {
             empty="No requests received yet."
             swaps={open.filter((swap) => swap.direction === "received")}
             onAnswer={handleAnswer}
+            onUpdate={replaceSwap}
           />
           <SwapSection
             title="Sent"
             empty="No requests sent yet."
             swaps={open.filter((swap) => swap.direction === "sent")}
             onAnswer={handleAnswer}
+            onUpdate={replaceSwap}
           />
           <SwapSection
             title="Accepted"
             empty="No accepted swaps yet."
             swaps={data.filter((swap) => swap.status === "accepted")}
             onAnswer={handleAnswer}
+            onUpdate={replaceSwap}
           />
         </>
       )}
@@ -74,6 +82,7 @@ type SwapSectionProps = {
   empty: string;
   swaps: SwapListItem[];
   onAnswer: (id: string, status: Answer) => Promise<void>;
+  onUpdate: (updated: SwapListItem) => Promise<void>;
 };
 
 /** One section of the page: a heading and its swaps, or a message when it has none. */
@@ -82,6 +91,7 @@ function SwapSection({
   empty,
   swaps,
   onAnswer,
+  onUpdate,
 }: Readonly<SwapSectionProps>) {
   return (
     <section aria-label={title}>
@@ -91,7 +101,12 @@ function SwapSection({
       ) : (
         <ul className="swap-list">
           {swaps.map((swap) => (
-            <SwapItem key={swap.id} swap={swap} onAnswer={onAnswer} />
+            <SwapItem
+              key={swap.id}
+              swap={swap}
+              onAnswer={onAnswer}
+              onUpdate={onUpdate}
+            />
           ))}
         </ul>
       )}
@@ -102,14 +117,15 @@ function SwapSection({
 type SwapItemProps = {
   swap: SwapListItem;
   onAnswer: (id: string, status: Answer) => Promise<void>;
+  onUpdate: (updated: SwapListItem) => Promise<void>;
 };
 
 /**
  * One swap from my point of view: the other person, what they teach me, what
  * I teach them, the message and the status. A pending request I received
- * also gets Accept and Decline.
+ * also gets Accept and Decline, an accepted swap its sessions.
  */
-function SwapItem({ swap, onAnswer }: Readonly<SwapItemProps>) {
+function SwapItem({ swap, onAnswer, onUpdate }: Readonly<SwapItemProps>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,6 +176,9 @@ function SwapItem({ swap, onAnswer }: Readonly<SwapItemProps>) {
         </div>
       )}
       {error && <p role="alert">❌ {error}</p>}
+      {swap.status === "accepted" && (
+        <SwapSessions swap={swap} onUpdate={onUpdate} />
+      )}
     </li>
   );
 }

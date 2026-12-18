@@ -13,6 +13,7 @@ const fromBob = {
   message: "Hola!",
   status: "pending",
   createdAt: "2026-12-09T10:00:00.000Z",
+  sessions: [],
   fromName: "Bob",
   toName: "Ada",
   direction: "received",
@@ -161,7 +162,10 @@ test("shows Accept and Decline only for pending requests", async () => {
   expect(
     within(items[0]).getByRole("button", { name: "Decline" })
   ).toBeEnabled();
-  expect(within(items[1]).queryByRole("button")).toBeNull();
+  expect(within(items[1]).queryByRole("button", { name: "Accept" })).toBeNull();
+  expect(
+    within(items[1]).queryByRole("button", { name: "Decline" })
+  ).toBeNull();
 });
 
 test.each([
@@ -236,4 +240,45 @@ test("shows the API's error when the swaps cannot be loaded", async () => {
   renderPage();
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Not logged in");
+});
+
+test("an accepted swap can book a session, which then shows under it", async () => {
+  const session = {
+    id: "x1",
+    proposedBy: "p1",
+    startsAt: "2027-01-10T18:00:00.000Z",
+    type: "in-person",
+    link: "",
+    place: "Café Central",
+    status: "proposed",
+  };
+  stubFetch({
+    "GET /api/swaps": () => Response.json([fromBob, fromClara]),
+    "POST /api/swaps/s2/sessions": () =>
+      Response.json({ ...fromClara, sessions: [session] }, { status: 201 }),
+  });
+  renderPage();
+
+  await screen.findByRole("region", { name: "Accepted" });
+  const [accepted] = itemsIn("Accepted");
+  expect(
+    within(itemsIn("Received")[0]).queryByText("Book a session")
+  ).toBeNull();
+  fireEvent.click(
+    within(accepted).getByRole("button", { name: "Book a session" })
+  );
+  fireEvent.change(within(accepted).getByLabelText("Date and time"), {
+    target: { value: "2027-01-10T18:00" },
+  });
+  fireEvent.click(within(accepted).getByRole("radio", { name: "In person" }));
+  fireEvent.change(within(accepted).getByLabelText("Place"), {
+    target: { value: "Café Central" },
+  });
+  fireEvent.click(
+    within(accepted).getByRole("button", { name: "Book session" })
+  );
+
+  expect(
+    await screen.findByText("📍 Café Central", { exact: false })
+  ).toBeInTheDocument();
 });

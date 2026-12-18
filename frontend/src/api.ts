@@ -204,6 +204,33 @@ export type SwapInput = {
   message: string;
 };
 
+/** How a session takes place: a video call or in person. */
+export type SessionType = "online" | "in-person";
+
+/** A session of an accepted swap: one person proposes it, the other confirms or declines it. */
+export type Session = {
+  id: string;
+  /** Profile id of the person who proposed it. */
+  proposedBy: string;
+  /** ISO date and time. */
+  startsAt: string;
+  type: SessionType;
+  /** Meeting link of an online session, "" otherwise. */
+  link: string;
+  /** Place of an in-person session, "" otherwise. */
+  place: string;
+  status: "proposed" | "confirmed" | "declined";
+};
+
+/** What POST /api/swaps/:id/sessions needs. */
+export type SessionInput = {
+  /** ISO date and time. */
+  startsAt: string;
+  type: SessionType;
+  link: string;
+  place: string;
+};
+
 /** A swap request as the API sends it. */
 export type Swap = Omit<SwapInput, "to"> & {
   id: string;
@@ -212,6 +239,7 @@ export type Swap = Omit<SwapInput, "to"> & {
   to: string;
   status: "pending" | "accepted" | "declined";
   createdAt: string;
+  sessions: Session[];
 };
 
 /** Sends a swap request and returns it as the API stored it. */
@@ -237,6 +265,32 @@ export async function answerSwap(
 ): Promise<SwapListItem> {
   const response = await postJson(
     `${SWAPS_KEY}/${encodeURIComponent(id)}`,
+    { status },
+    "PUT"
+  );
+  return response.json() as Promise<SwapListItem>;
+}
+
+/** Proposes a session for an accepted swap and returns the updated swap. */
+export async function bookSession(
+  swapId: string,
+  input: SessionInput
+): Promise<SwapListItem> {
+  const response = await postJson(
+    `${SWAPS_KEY}/${encodeURIComponent(swapId)}/sessions`,
+    input
+  );
+  return response.json() as Promise<SwapListItem>;
+}
+
+/** Confirms or declines a session the other person proposed and returns the updated swap. */
+export async function answerSession(
+  swapId: string,
+  sessionId: string,
+  status: "confirmed" | "declined"
+): Promise<SwapListItem> {
+  const response = await postJson(
+    `${SWAPS_KEY}/${encodeURIComponent(swapId)}/sessions/${encodeURIComponent(sessionId)}`,
     { status },
     "PUT"
   );

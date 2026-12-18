@@ -84,6 +84,7 @@ describe("POST /api/swaps", () => {
         message: "Hi Bob!",
         status: "pending",
         createdAt: expect.any(String),
+        sessions: [],
       });
       expect(create).toHaveBeenCalledWith({
         from: me._id,
@@ -279,6 +280,7 @@ describe("GET /api/swaps", () => {
           message: "Hola!",
           status: "pending",
           createdAt: expect.any(String),
+          sessions: [],
           fromName: "Bob",
           toName: "Ada",
           direction: "received",
@@ -445,6 +447,347 @@ describe("PUT /api/swaps/:id", () => {
       expect(response.status).toBe(409);
       expect(response.body).toEqual({
         error: "This request was already answered",
+      });
+      expect(save).not.toHaveBeenCalled();
+    });
+  });
+});
+
+const carl = new Profile({ userId: "user-3", name: "Carl", offered: [] });
+
+/** A date and time one day from now, as the client sends it. */
+const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+const onlineBody = {
+  startsAt: tomorrow,
+  type: "online",
+  link: "https://meet.google.com/abc-defg-hij",
+};
+const inPersonBody = {
+  startsAt: tomorrow,
+  type: "in-person",
+  place: "  Café Central  ",
+};
+
+/** An accepted swap between me and Bob that Swap.findById finds; save does not touch a database. */
+function mockAcceptedSwap(status = "accepted") {
+  const swap = swapDoc({ from: bob, to: me, status });
+  vi.spyOn(Swap, "findById").mockResolvedValue(swap);
+  const save = vi.spyOn(swap, "save").mockResolvedValue(swap);
+  return { swap, save };
+}
+
+describe("POST /api/swaps/:id/sessions", () => {
+  test("answers 401 without a session", async () => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+
+    const response = await request(app)
+      .post("/api/swaps/000000000000000000000000/sessions")
+      .send(onlineBody);
+
+    expect(response.status).toBe(401);
+  });
+
+  describe("logged in", () => {
+    beforeEach(logIn);
+
+    test("proposes an online session and answers 201 with the swap", async () => {
+      const { swap, save } = mockAcceptedSwap();
+      mockMeAndNames();
+
+      const response = await request(app)
+        .post(`/api/swaps/${String(swap._id)}/sessions`)
+        .send(onlineBody);
+
+      expect(response.status).toBe(201);
+      expect(response.body).toMatchObject({
+        id: String(swap._id),
+        fromName: "Bob",
+        direction: "received",
+      });
+      expect(response.body.sessions).toEqual([
+        {
+          id: expect.any(String),
+          proposedBy: String(me._id),
+          startsAt: tomorrow,
+          type: "online",
+          link: "https://meet.google.com/abc-defg-hij",
+          place: "",
+          status: "proposed",
+        },
+      ]);
+      expect(save).toHaveBeenCalled();
+    });
+
+    test("proposes an in-person session with a trimmed place and no link", async () => {
+      const { swap } = mockAcceptedSwap();
+      mockMeAndNames();
+
+      const response = await request(app)
+        .post(`/api/swaps/${String(swap._id)}/sessions`)
+        .send({ ...inPersonBody, link: "https://ignored.example" });
+
+      expect(response.status).toBe(201);
+      expect(response.body.sessions[0]).toMatchObject({
+        type: "in-person",
+        place: "Café Central",
+        link: "",
+      });
+    });
+
+    test.each([
+      [{}, "Start must be a date and time"],
+      [
+        { ...onlineBody, startsAt: "tomorrow" },
+        "Start must be a date and time",
+      ],
+      [{ ...onlineBody, startsAt: 123 }, "Start must be a date and time"],
+      [
+        { ...onlineBody, startsAt: "2020-01-01T10:00:00.000Z" },
+        "Start must be in the future",
+      ],
+      [{ ...onlineBody, type: "phone" }, "Type must be online or in-person"],
+      [{ ...onlineBody, link: 5 }, "Link and place must be text"],
+      [
+        { ...onlineBody, link: "" },
+        "Online sessions need an https:// meeting link",
+      ],
+      [
+        { ...onlineBody, link: "javascript:alert(1)" },
+        "Online sessions need an https:// meeting link",
+      ],
+      [
+        { ...onlineBody, link: "not a url" },
+        "Online sessions need an https:// meeting link",
+      ],
+      [
+        { ...onlineBody, link: `https://x.com/${"a".repeat(500)}` },
+        "Link must be at most 500 characters",
+      ],
+      [{ ...inPersonBody, place: "   " }, "In-person sessions need a place"],
+      [
+        { ...inPersonBody, place: "a".repeat(101) },
+        "Place must be at most 100 characters",
+      ],
+    ])("answers 400 for %j", async (body, error) => {
+      const findById = vi.spyOn(Swap, "findById");
+
+      const response = await request(app)
+        .post("/api/swaps/000000000000000000000000/sessions")
+        .send(body);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error });
+      expect(findById).not.toHaveBeenCalled();
+    });
+
+    test("answers 404 for an unknown swap", async () => {
+      vi.spyOn(Swap, "findById").mockResolvedValue(null);
+
+      const response = await request(app)
+        .post("/api/swaps/000000000000000000000000/sessions")
+        .send(onlineBody);
+
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: "Swap not found" });
+    });
+
+    test("answers 404 for an id that is not an ObjectId", async () => {
+      const response = await request(app)
+        .post("/api/swaps/abc/sessions")
+        .send(onlineBody);
+
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: "Not found" });
+    });
+
+    test.each([
+      ["someone who is not in the swap", carl],
+      ["someone without a profile", null],
+    ])("answers 403 for %s", async (_name, profile) => {
+      const { save } = mockAcceptedSwap();
+      mockMeAndNames(profile);
+
+      const response = await request(app)
+        .post("/api/swaps/000000000000000000000000/sessions")
+        .send(onlineBody);
+
+      expect(response.status).toBe(403);
+      expect(response.body).toEqual({
+        error: "Only the two people of this swap can book a session",
+      });
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    test.each(["pending", "declined"])(
+      "answers 409 for a %s swap",
+      async (status) => {
+        const { save } = mockAcceptedSwap(status);
+        mockMeAndNames();
+
+        const response = await request(app)
+          .post("/api/swaps/000000000000000000000000/sessions")
+          .send(onlineBody);
+
+        expect(response.status).toBe(409);
+        expect(response.body).toEqual({
+          error: "Sessions can only be booked for an accepted swap",
+        });
+        expect(save).not.toHaveBeenCalled();
+      }
+    );
+  });
+});
+
+describe("PUT /api/swaps/:id/sessions/:sessionId", () => {
+  /** An accepted swap with one session that `proposer` proposed. */
+  function mockSwapWithSession(
+    proposer: InstanceType<typeof Profile>,
+    status = "proposed"
+  ) {
+    const { swap, save } = mockAcceptedSwap();
+    swap.sessions.push({
+      proposedBy: proposer._id,
+      startsAt: new Date(tomorrow),
+      type: "online",
+      link: "https://meet.google.com/abc-defg-hij",
+      status,
+    });
+    const sessionId = String(swap.sessions[0]._id);
+    return {
+      swap,
+      save,
+      url: `/api/swaps/${String(swap._id)}/sessions/${sessionId}`,
+    };
+  }
+
+  test("answers 401 without a session", async () => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+
+    const response = await request(app)
+      .put(
+        "/api/swaps/000000000000000000000000/sessions/000000000000000000000000"
+      )
+      .send({ status: "confirmed" });
+
+    expect(response.status).toBe(401);
+  });
+
+  describe("logged in", () => {
+    beforeEach(logIn);
+
+    test.each(["confirmed", "declined"])(
+      "the other person sets the status to %s and gets 200",
+      async (status) => {
+        const { swap, save, url } = mockSwapWithSession(bob);
+        mockMeAndNames();
+
+        const response = await request(app).put(url).send({ status });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+          id: String(swap._id),
+          direction: "received",
+        });
+        expect(response.body.sessions[0]).toMatchObject({
+          proposedBy: String(bob._id),
+          status,
+        });
+        expect(save).toHaveBeenCalled();
+      }
+    );
+
+    test.each([
+      [{}],
+      [{ status: "proposed" }],
+      [{ status: "accepted" }],
+      [{ status: true }],
+    ])("answers 400 for %j", async (body) => {
+      const findById = vi.spyOn(Swap, "findById");
+
+      const response = await request(app)
+        .put(
+          "/api/swaps/000000000000000000000000/sessions/000000000000000000000000"
+        )
+        .send(body);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: "Status must be confirmed or declined",
+      });
+      expect(findById).not.toHaveBeenCalled();
+    });
+
+    test("answers 404 for an unknown swap", async () => {
+      vi.spyOn(Swap, "findById").mockResolvedValue(null);
+
+      const response = await request(app)
+        .put(
+          "/api/swaps/000000000000000000000000/sessions/000000000000000000000000"
+        )
+        .send({ status: "confirmed" });
+
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ error: "Swap not found" });
+    });
+
+    test.each(["000000000000000000000000", "abc"])(
+      "answers 404 for an unknown session %s",
+      async (sessionId) => {
+        const { swap, save } = mockSwapWithSession(bob);
+        mockMeAndNames();
+
+        const response = await request(app)
+          .put(`/api/swaps/${String(swap._id)}/sessions/${sessionId}`)
+          .send({ status: "confirmed" });
+
+        expect(response.status).toBe(404);
+        expect(response.body).toEqual({ error: "Session not found" });
+        expect(save).not.toHaveBeenCalled();
+      }
+    );
+
+    test("answers 403 for the person who proposed the session", async () => {
+      const { save, url } = mockSwapWithSession(me);
+      mockMeAndNames();
+
+      const response = await request(app)
+        .put(url)
+        .send({ status: "confirmed" });
+
+      expect(response.status).toBe(403);
+      expect(response.body).toEqual({
+        error: "Only the other person can answer this session",
+      });
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    test("answers 403 for someone who is not in the swap", async () => {
+      const { save, url } = mockSwapWithSession(bob);
+      mockMeAndNames(carl);
+
+      const response = await request(app)
+        .put(url)
+        .send({ status: "confirmed" });
+
+      expect(response.status).toBe(403);
+      expect(response.body).toEqual({
+        error: "Only the two people of this swap can answer a session",
+      });
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    test("answers 409 when the session was already answered", async () => {
+      const { save, url } = mockSwapWithSession(bob, "declined");
+      mockMeAndNames();
+
+      const response = await request(app)
+        .put(url)
+        .send({ status: "confirmed" });
+
+      expect(response.status).toBe(409);
+      expect(response.body).toEqual({
+        error: "This session was already answered",
       });
       expect(save).not.toHaveBeenCalled();
     });
