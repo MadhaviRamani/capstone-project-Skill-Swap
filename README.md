@@ -45,8 +45,8 @@ npm run dev    # http://localhost:5173
 
 ### 4. Open it
 
-- The app: http://localhost:5173
-- The API health check: http://localhost:3001/api/health
+- The app: <http://localhost:5173>
+- The API health check: <http://localhost:3001/api/health>
 - The API is described in [`docs/api-contract.md`](docs/api-contract.md).
 
 ### Checks
